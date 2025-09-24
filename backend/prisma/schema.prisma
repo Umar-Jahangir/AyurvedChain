@@ -18,7 +18,8 @@ model User {
   keyId            String?   
   isActive         Boolean   @default(true)
   authMethod       AuthMethod @default(PASSWORD) 
-  registrationCode String   
+  registrationCode String 
+  passwordHash     String?  
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 
@@ -127,6 +128,11 @@ model Processor {
   id        Int     @id @default(autoincrement())
   userId    Int     @unique
   name      String? 
+  processorId   String  @unique
+  licenseNumber String
+  contactName   String
+  phone         String
+  address       String
   user      User    @relation(fields: [userId], references: [id])
   steps     ProcessingStep[]
 }

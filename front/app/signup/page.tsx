@@ -1,140 +1,88 @@
-"use client"
+"use client";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, Leaf } from "lucide-react"; // icons
 
-import type React from "react"
+const roles = [
+  { id: "farmer", name: "Farmer", image: "/images/farmer.jpg" },
+  { id: "processor", name: "Processor", image: "/images/processor.jpeg" },
+  { id: "lab", name: "Laboratory", image: "/images/lab.jpeg" },
+  { id: "manufacturer", name: "Manufacturer", image: "/images/manufacturer.jpg" },
+  { id: "board", name: "Regulatory Board", image: "/images/board.jpg" },
+];
 
-import { useState } from "react"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Leaf, CheckCircle } from "lucide-react"
+export default function RoleSelection() {
+  const [selected, setSelected] = useState<string | null>(null);
+  const router = useRouter();
 
-export default function SignupPage() {
-  const [username, setUsername] = useState("")
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
-  const [role, setRole] = useState("")
-  const [success, setSuccess] = useState(false)
-  const [isLoading, setIsLoading] = useState(false)
-  const router = useRouter()
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsLoading(true)
-
-    // Simulate account creation
-    await new Promise((resolve) => setTimeout(resolve, 1500))
-
-    setSuccess(true)
-    setIsLoading(false)
-
-    // Redirect to login after success
-    setTimeout(() => {
-      router.push("/login")
-    }, 2000)
-  }
-
-  if (success) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted flex items-center justify-center p-4">
-        <Card className="w-full max-w-md">
-          <CardContent className="pt-6 text-center">
-            <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-              <CheckCircle className="h-8 w-8 text-primary" />
-            </div>
-            <h2 className="text-2xl font-bold mb-2">Account Created!</h2>
-            <p className="text-muted-foreground mb-4">
-              Your HerbalChain account has been successfully created. Redirecting to login...
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-    )
-  }
+  const handleContinue = () => {
+    if (!selected) return;
+    router.push(`/signup/${selected}`);
+  };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted flex items-center justify-center p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <div className="flex justify-center mb-4">
-            <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
-              <Leaf className="h-6 w-6 text-primary" />
+    <div className="min-h-screen flex flex-col bg-gray-50">
+      {/* 🔹 Header */}
+      <header className="bg-white shadow-sm sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-4">
+            
+            {/* Left Section: Back Button */}
+            <button
+              onClick={() => router.back()}
+              className="flex items-center text-gray-600 hover:text-green-600 transition-colors"
+            >
+              <ArrowLeft className="h-5 w-5 mr-1" />
+              Back
+            </button>
+
+            {/* Center: Brand */}
+            <div className="flex items-center space-x-2">
+              <Leaf className="h-6 w-6 text-green-600" />
+              <span className="text-lg font-bold text-gray-900">AyurChain</span>
             </div>
+
+            {/* Right Empty (optional for future buttons) */}
+            <div className="w-10" />
           </div>
-          <CardTitle className="text-2xl">Create Account</CardTitle>
-          <CardDescription>Join the HerbalChain supply network</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="username">Username</Label>
-              <Input
-                id="username"
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="Choose a username"
-                required
+        </div>
+      </header>
+
+      {/* 🔹 Main Content */}
+      <main className="flex flex-col items-center flex-grow p-8">
+        <h1 className="text-2xl font-bold text-gray-800 mb-8">
+          Select Your Role
+        </h1>
+
+        {/* Role Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mb-10">
+          {roles.map((role) => (
+            <div
+              key={role.id}
+              onClick={() => setSelected(role.id)}
+              className={`cursor-pointer border rounded-2xl shadow-sm hover:shadow-md transition-all p-4 flex flex-col items-center 
+                ${selected === role.id ? "border-green-600 ring-2 ring-green-500" : "border-gray-200"}`}
+            >
+              <img
+                src={role.image}
+                alt={role.name}
+                className="we-full h-32 object-cover rounded-xl mb-4"
               />
+              <p className="font-semibold text-gray-800">{role.name}</p>
             </div>
+          ))}
+        </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Enter your email"
-                required
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Create a password"
-                required
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="role">Role</Label>
-              <Select value={role} onValueChange={setRole} required>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select your role" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="collector">Collector (Farmer/Wild Collector)</SelectItem>
-                  <SelectItem value="processor">Processor</SelectItem>
-                  <SelectItem value="laboratory">Laboratory</SelectItem>
-                  <SelectItem value="manufacturer">Manufacturer</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? "Creating Account..." : "Create Account"}
-            </Button>
-          </form>
-
-          <div className="mt-6 text-center">
-            <p className="text-sm text-muted-foreground">
-              Already have an account?{" "}
-              <Link href="/login" className="text-primary hover:underline">
-                Sign in
-              </Link>
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+        {/* Continue Button */}
+        <button
+          onClick={handleContinue}
+          disabled={!selected}
+          className={`px-6 py-3 rounded-lg text-white font-medium transition 
+            ${selected ? "bg-green-600 hover:bg-green-700" : "bg-gray-400 cursor-not-allowed"}`}
+        >
+          Continue
+        </button>
+      </main>
     </div>
-  )
+  );
 }

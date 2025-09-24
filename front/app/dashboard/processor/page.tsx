@@ -39,6 +39,7 @@ import {
   SidebarRail,
   SidebarSeparator,
   SidebarTrigger,
+  useSidebar,
 } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
 import {
@@ -51,6 +52,7 @@ import {
   BarChart2,
   Settings,
   PackageSearch,
+  X,
 } from "lucide-react"
 
 interface ProcessingStep {
@@ -198,6 +200,23 @@ export default function ProcessorDashboard() {
   const inProgressCount = useMemo(() => batches.filter((b) => b.status === "processing").length, [batches])
   const readyCount = useMemo(() => batches.filter((b) => b.status === "completed").length, [batches])
 
+  // Pull in any newly created batch from localStorage and focus it
+  useEffect(() => {
+    try {
+      const nb = localStorage.getItem("processor_new_batch")
+      if (nb) {
+        const newBatch: Batch = JSON.parse(nb)
+        setBatches((prev) => [newBatch, ...prev])
+        setSelectedBatchId(newBatch.id)
+        setActiveNav("batches")
+        localStorage.removeItem("processor_new_batch")
+        setTimeout(() => scrollToBatches(), 50)
+      }
+    } catch (e) {
+      // ignore parse errors
+    }
+  }, [])
+
   const handleStartProcessing = () => {
     const batch = batches.find((b) => b.id === selectedBatchId)
     if (!batch) return
@@ -244,11 +263,14 @@ export default function ProcessorDashboard() {
       <SidebarProvider>
         <Sidebar>
           <SidebarHeader>
-            <div className="flex items-center gap-2 px-2 py-1">
-              <div className="p-1.5 bg-primary/10 rounded-lg">
-                <Leaf className="h-5 w-5 text-primary" />
+            <div className="flex items-center justify-between px-2 py-1">
+              <div className="flex items-center gap-2">
+                <div className="p-1.5 bg-primary/10 rounded-lg">
+                  <Leaf className="h-5 w-5 text-primary" />
+                </div>
+                <span className="font-semibold">AyurChain</span>
               </div>
-              <span className="font-semibold">AyurChain</span>
+              <CloseSidebarButton />
             </div>
           </SidebarHeader>
           <SidebarContent>
@@ -288,6 +310,39 @@ export default function ProcessorDashboard() {
                       </button>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            {/* Batches quick list */}
+            <SidebarGroup>
+              <SidebarGroupLabel className="flex items-center justify-between">
+                <span>Batches</span>
+                <Link href="/dashboard/processor/create-batch">
+                  <Button size="sm" variant="ghost" className="h-7 px-2">+ New</Button>
+                </Link>
+              </SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {batches.map((b) => (
+                    <SidebarMenuItem key={b.id}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={selectedBatchId === b.id}
+                        onClick={() => {
+                          setSelectedBatchId(b.id)
+                          setActiveNav("batches")
+                          scrollToBatches()
+                        }}
+                      >
+                        <button className="w-full flex items-center gap-2">
+                          <Package className="h-4 w-4" />
+                          <span className="flex-1 truncate">{b.id}</span>
+                          <span className={cn("px-1.5 py-0.5 rounded text-[10px]", getStatusColor(b.status))}>{b.status}</span>
+                        </button>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>
@@ -506,5 +561,18 @@ export default function ProcessorDashboard() {
         </SidebarInset>
       </SidebarProvider>
     </AuthGuard>
+  )
+}
+
+function CloseSidebarButton() {
+  const { setOpen, setOpenMobile, isMobile } = useSidebar()
+  return (
+    <button
+      aria-label="Close sidebar"
+      className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground text-sidebar-foreground/70 rounded-md p-1 transition-colors"
+      onClick={() => (isMobile ? setOpenMobile(false) : setOpen(false))}
+    >
+      <X className="h-4 w-4" />
+    </button>
   )
 }

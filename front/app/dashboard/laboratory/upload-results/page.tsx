@@ -1,31 +1,45 @@
 "use client"
 
-import type React from "react"
-
 import { useState } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
+import { useRouter } from "next/navigation"
 import { AuthGuard } from "@/components/auth-guard"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Switch } from "@/components/ui/switch"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Leaf, Upload, CheckCircle, ArrowLeft, FileText } from "lucide-react"
+import { Upload, CheckCircle, FileText, Leaf, ArrowLeft } from "lucide-react"
+import { UserMenu } from "@/components/user-menu"
+import { Badge } from "@/components/ui/badge"
+
+
 import Link from "next/link"
 
-export default function UploadResultsPage() {
-  const searchParams = useSearchParams()
-  const [batchId, setBatchId] = useState(searchParams.get("batch") || "")
+export default function EnterLabResultsPage() {
+  const router = useRouter()
+
+  // Form states
+  const [batchId, setBatchId] = useState("")
+  const [material, setMaterial] = useState("")
+  const [labName, setLabName] = useState("")
+  const [testDate, setTestDate] = useState("")
+
   const [moisture, setMoisture] = useState("")
   const [pesticideResidue, setPesticideResidue] = useState("")
+  const [status, setStatus] = useState<"pass" | "fail">("pass")
+
+  const [lead, setLead] = useState("")
+  const [arsenic, setArsenic] = useState("")
+  const [cadmium, setCadmium] = useState("")
+  const [mercury, setMercury] = useState("")
+  const [overallStatus, setOverallStatus] = useState<"pass" | "fail">("pass")
+
   const [dnaBarcodeResult, setDnaBarcodeResult] = useState("")
-  const [testPassed, setTestPassed] = useState(true)
+  const [dnaStatus, setDnaStatus] = useState<"pass" | "fail">("pass")
   const [certificate, setCertificate] = useState<File | null>(null)
+
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [success, setSuccess] = useState(false)
-  const router = useRouter()
 
   const handleCertificateUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -37,7 +51,7 @@ export default function UploadResultsPage() {
     e.preventDefault()
     setIsSubmitting(true)
 
-    // Simulate form submission
+    // Simulate API call
     await new Promise((resolve) => setTimeout(resolve, 2000))
 
     setSuccess(true)
@@ -52,16 +66,15 @@ export default function UploadResultsPage() {
   if (success) {
     return (
       <AuthGuard allowedRoles={["laboratory"]}>
-        <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted flex items-center justify-center p-4">
-          <Card className="w-full max-w-md">
-            <CardContent className="pt-6 text-center">
+        <div className="min-h-screen flex items-center justify-center bg-muted p-6">
+          <Card className="w-full max-w-md text-center">
+            <CardContent className="pt-6">
               <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <CheckCircle className="h-8 w-8 text-primary" />
               </div>
-              <h2 className="text-2xl font-bold mb-2">Test Results Uploaded!</h2>
-              <p className="text-muted-foreground mb-4">
-                The test results have been successfully recorded and the certificate has been uploaded to the
-                blockchain.
+              <h2 className="text-2xl font-bold mb-2">Lab Results Submitted!</h2>
+              <p className="text-muted-foreground">
+                The results were successfully recorded and the certificate hash was stored on blockchain.
               </p>
             </CardContent>
           </Card>
@@ -72,158 +85,183 @@ export default function UploadResultsPage() {
 
   return (
     <AuthGuard allowedRoles={["laboratory"]}>
-      <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted">
-        {/* Header */}
-        <header className="border-b bg-card/50 backdrop-blur-sm">
-          <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+      <div className="min-h-screen bg-background">
+    {/* Header */}
+    <header className="border-b bg-card/50 backdrop-blur-sm sticky top-0 z-50">
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <Link href="/dashboard/laboratory">
-                <Button variant="ghost" size="sm">
-                  <ArrowLeft className="h-4 w-4 mr-2" />
-                  Back to Dashboard
-                </Button>
-              </Link>
-              <div className="flex items-center gap-2">
-                <Leaf className="h-6 w-6 text-primary" />
-                <span className="font-semibold">Upload Test Results</span>
-              </div>
+                <div className="flex items-center gap-2">
+                    <Leaf className="h-8 w-8 text-primary" />
+                    <span className="text-xl font-bold">HerbalChain</span>
+                </div>
+                <Badge variant="secondary">Laboratory</Badge>
             </div>
-          </div>
-        </header>
+            <div className="flex items-center gap-4">
+                <UserMenu />
+            </div>
+        </div>
+    </header>
 
-        <div className="container mx-auto px-4 py-8 max-w-2xl">
+    <header className="border-b bg-background">
+        <div className="container mx-auto px-4 py-3 flex items-center justify-between">
+            
+            {/* Left Side */}
+            <div className="flex items-center gap-4">
+                <Link href="/dashboard">
+                    <Button variant="ghost" size="sm">
+                        <ArrowLeft className="h-4 w-4 mr-2" />
+                        Back to Dashboard
+                    </Button>
+                </Link>
+                <div className="h-6 w-px bg-border"></div>
+                <div className="flex items-center gap-2">
+                    <Leaf className="h-7 w-7 text-primary" /> 
+                    <span className="font-semibold text-xl">Upload Results</span>
+                </div>
+            </div>
+
+            {/* Right Side */}
+            <nav className="flex items-center gap-6">
+                {['Past-Tests', 'Assigned Batches', 'Settings', 'Logout'].map((item) => (
+                    <Link
+                        key={item}
+                        href="#"
+                        className="group relative text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+                    >
+                        {/* The "Green Light" Indicator */}
+                        <span 
+                            className="absolute -left-3 top-1/2 -translate-y-1/2 h-1.5 w-1.5 rounded-full bg-green-500 
+                                       opacity-0 transition-opacity group-hover:opacity-100"
+                        ></span>
+                        {item}
+                    </Link>
+                ))}
+            </nav>
+
+        </div>
+    </header>
+        <div className="container mx-auto px-4 py-8 max-w-3xl">
           <Card>
             <CardHeader>
-              <CardTitle>Upload Test Results</CardTitle>
-              <CardDescription>
-                Record quality test results and upload certification documents for batch verification
-              </CardDescription>
+              <CardTitle>Enter Lab Results</CardTitle>
+              <CardDescription>Fill in test parameters and upload lab certificate.</CardDescription>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Batch Selection */}
-                <div className="space-y-2">
-                  <Label htmlFor="batchId">Batch ID</Label>
-                  <Select value={batchId} onValueChange={setBatchId} required>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select batch to test" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="BATCH-004">BATCH-004 - Turmeric</SelectItem>
-                      <SelectItem value="BATCH-005">BATCH-005 - Neem</SelectItem>
-                      <SelectItem value="BATCH-006">BATCH-006 - Brahmi</SelectItem>
-                    </SelectContent>
-                  </Select>
+                {/* Batch Information */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label>Batch ID</Label>
+                    <Input value={batchId} onChange={(e) => setBatchId(e.target.value)} placeholder="e.g. BTCH-2024-001" required />
+                  </div>
+                  <div>
+                    <Label>Material</Label>
+                    <Input value={material} onChange={(e) => setMaterial(e.target.value)} placeholder="e.g. Ashwagandha Root Powder" required />
+                  </div>
+                  <div>
+                    <Label>Lab Name</Label>
+                    <Input value={labName} onChange={(e) => setLabName(e.target.value)} placeholder="e.g. Ayurveda Labs Inc." required />
+                  </div>
+                  <div>
+                    <Label>Test Date</Label>
+                    <Input type="date" value={testDate} onChange={(e) => setTestDate(e.target.value)} required />
+                  </div>
                 </div>
 
                 {/* Test Results */}
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold">Test Parameters</h3>
-
-                  {/* Moisture Content */}
-                  <div className="space-y-2">
-                    <Label htmlFor="moisture">Moisture Content (%)</Label>
-                    <Input
-                      id="moisture"
-                      type="number"
-                      step="0.1"
-                      value={moisture}
-                      onChange={(e) => setMoisture(e.target.value)}
-                      placeholder="Enter moisture percentage"
-                      required
-                    />
+                <h3 className="text-lg font-semibold">Test Results</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label>Moisture %</Label>
+                    <Input type="number" step="0.1" value={moisture} onChange={(e) => setMoisture(e.target.value)} placeholder="e.g. 5.4" />
                   </div>
-
-                  {/* Pesticide Residue */}
-                  <div className="space-y-2">
-                    <Label htmlFor="pesticideResidue">Pesticide Residue Analysis</Label>
-                    <Select value={pesticideResidue} onValueChange={setPesticideResidue} required>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select pesticide test result" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="not-detected">Not Detected</SelectItem>
-                        <SelectItem value="trace-amounts">Trace Amounts Detected</SelectItem>
-                        <SelectItem value="above-limits">Above Acceptable Limits</SelectItem>
-                      </SelectContent>
-                    </Select>
+                  <div>
+                    <Label>Pesticide Residue (PPM)</Label>
+                    <Input type="number" step="0.001" value={pesticideResidue} onChange={(e) => setPesticideResidue(e.target.value)} placeholder="e.g. 0.02" />
                   </div>
-
-                  {/* DNA Barcode Result */}
-                  <div className="space-y-2">
-                    <Label htmlFor="dnaBarcodeResult">DNA Barcode Result</Label>
-                    <Input
-                      id="dnaBarcodeResult"
-                      value={dnaBarcodeResult}
-                      onChange={(e) => setDnaBarcodeResult(e.target.value)}
-                      placeholder="Enter confirmed species name"
-                      required
-                    />
+                  <div>
+                    <Label>Status</Label>
+                    <div className="flex gap-4 mt-2">
+                      <label className="flex items-center gap-2">
+                        <input type="radio" checked={status === "pass"} onChange={() => setStatus("pass")} /> Pass
+                      </label>
+                      <label className="flex items-center gap-2">
+                        <input type="radio" checked={status === "fail"} onChange={() => setStatus("fail")} /> Fail
+                      </label>
+                    </div>
                   </div>
                 </div>
 
-                {/* Pass/Fail Toggle */}
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold">Test Result</h3>
-                  <div className="flex items-center justify-between p-4 border rounded-lg">
-                    <div>
-                      <Label htmlFor="testPassed" className="text-base font-medium">
-                        Overall Test Result
-                      </Label>
-                      <p className="text-sm text-muted-foreground">
-                        Mark as passed if all parameters meet quality standards
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className={`text-sm ${testPassed ? "text-muted-foreground" : "font-medium"}`}>Failed</span>
-                      <Switch id="testPassed" checked={testPassed} onCheckedChange={setTestPassed} />
-                      <span className={`text-sm ${testPassed ? "font-medium" : "text-muted-foreground"}`}>Passed</span>
+                {/* Heavy Metals */}
+                <h3 className="text-lg font-semibold">Heavy Metals</h3>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div>
+                    <Label>Lead (PPM)</Label>
+                    <Input value={lead} onChange={(e) => setLead(e.target.value)} placeholder="e.g. 0.005" />
+                  </div>
+                  <div>
+                    <Label>Arsenic (PPM)</Label>
+                    <Input value={arsenic} onChange={(e) => setArsenic(e.target.value)} placeholder="e.g. 0.002" />
+                  </div>
+                  <div>
+                    <Label>Cadmium (PPM)</Label>
+                    <Input value={cadmium} onChange={(e) => setCadmium(e.target.value)} placeholder="e.g. 0.001" />
+                  </div>
+                  <div>
+                    <Label>Mercury (PPM)</Label>
+                    <Input value={mercury} onChange={(e) => setMercury(e.target.value)} placeholder="e.g. 0.001" />
+                  </div>
+                </div>
+                <div>
+                  <Label>Overall Status</Label>
+                  <div className="flex gap-4 mt-2">
+                    <label className="flex items-center gap-2">
+                      <input type="radio" checked={overallStatus === "pass"} onChange={() => setOverallStatus("pass")} /> Pass
+                    </label>
+                    <label className="flex items-center gap-2">
+                      <input type="radio" checked={overallStatus === "fail"} onChange={() => setOverallStatus("fail")} /> Fail
+                    </label>
+                  </div>
+                </div>
+
+                {/* DNA Barcode Test */}
+                <h3 className="text-lg font-semibold">DNA Barcode Test</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label>DNA Barcode Result</Label>
+                    <Input value={dnaBarcodeResult} onChange={(e) => setDnaBarcodeResult(e.target.value)} placeholder="e.g. MATCH-99.8%" />
+                  </div>
+                  <div>
+                    <Label>Status</Label>
+                    <div className="flex gap-4 mt-2">
+                      <label className="flex items-center gap-2">
+                        <input type="radio" checked={dnaStatus === "pass"} onChange={() => setDnaStatus("pass")} /> Pass
+                      </label>
+                      <label className="flex items-center gap-2">
+                        <input type="radio" checked={dnaStatus === "fail"} onChange={() => setDnaStatus("fail")} /> Fail
+                      </label>
                     </div>
                   </div>
                 </div>
 
                 {/* Certificate Upload */}
-                <div className="space-y-2">
-                  <Label htmlFor="certificate">Test Certificate (PDF/Image)</Label>
-                  <div className="flex items-center gap-4">
-                    <Input
-                      id="certificate"
-                      type="file"
-                      accept=".pdf,.jpg,.jpeg,.png"
-                      onChange={handleCertificateUpload}
-                      className="flex-1"
-                    />
-                    <Button type="button" variant="outline">
-                      <Upload className="h-4 w-4 mr-2" />
-                      Browse
-                    </Button>
+                <div>
+                  <Label>Lab Certificate (PDF)</Label>
+                  <div className="mt-2 flex items-center gap-4 border border-dashed rounded-lg p-4">
+                    <Input type="file" accept=".pdf" onChange={handleCertificateUpload} className="flex-1" />
+                    <Upload className="h-5 w-5 text-muted-foreground" />
                   </div>
                   {certificate && (
-                    <Alert>
+                    <Alert className="mt-2">
                       <FileText className="h-4 w-4" />
-                      <AlertDescription>Certificate selected: {certificate.name}</AlertDescription>
+                      <AlertDescription>Selected: {certificate.name}</AlertDescription>
                     </Alert>
                   )}
                 </div>
 
-                {/* Quality Standards Alert */}
-                <Alert>
-                  <Leaf className="h-4 w-4" />
-                  <AlertDescription>
-                    <strong>Quality Standards:</strong> Ensure all test parameters meet industry standards before
-                    marking as passed. Failed tests will trigger quality alerts in the supply chain.
-                  </AlertDescription>
-                </Alert>
-
                 {/* Submit Button */}
-                <Button
-                  type="submit"
-                  className="w-full"
-                  size="lg"
-                  disabled={isSubmitting}
-                  variant={testPassed ? "default" : "destructive"}
-                >
-                  {isSubmitting ? "Uploading Results..." : `Submit ${testPassed ? "Passed" : "Failed"} Test Results`}
+                <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
+                  {isSubmitting ? "Submitting..." : "Submit Results to Blockchain"}
                 </Button>
               </form>
             </CardContent>

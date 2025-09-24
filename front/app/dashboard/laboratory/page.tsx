@@ -122,24 +122,58 @@ export default function LaboratoryDashboard() {
     }
   }
 
+  const navItems = [
+    { label: "Past-Tests", path: "/dashboard/laboratory/past-tests" },
+    { label: "Assigned Batches", path: "/dashboard/laboratory/assigned-batches" },
+    { label: "Upload Results", path: "/dashboard/laboratory/upload-results" },
+    { label: "Settings", path: "/settings" },
+    { label: "Logout", path: "/logout" },
+  ];
   return (
     <AuthGuard allowedRoles={["laboratory"]}>
       <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted">
-        {/* Header */}
-        <header className="border-b bg-card/50 backdrop-blur-sm">
-          <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2">
-                <Leaf className="h-8 w-8 text-primary" />
-                <span className="text-xl font-bold">HerbalChain</span>
-              </div>
-              <Badge variant="secondary">Laboratory</Badge>
-            </div>
-            <div className="flex items-center gap-4">
-              <UserMenu />
-            </div>
-          </div>
-        </header>
+           {/* Header */}
+    <header className="border-b bg-card/50 backdrop-blur-sm sticky top-0 z-50">
+
+    <div className="w-full border-b">
+  {/* Top Section */}
+  <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+    {/* Logo + Badge */}
+    <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2">
+        <Leaf className="h-8 w-8 text-primary" />
+        <span className="text-xl font-bold">HerbalChain</span>
+      </div>
+      <Badge variant="secondary">Laboratory</Badge>
+    </div>
+
+    {/* User Menu */}
+    <div className="flex items-center gap-4">
+      <UserMenu />
+    </div>
+  </div>
+
+  {/* Bottom Navigation */}
+  <div className="container mx-auto px-4 py-3 flex items-center justify-between">
+<nav className="flex items-center gap-6">
+  {navItems.map(({ label, path }) => (
+    <Link
+      key={label}
+      href={path}
+      className="group relative text-sm font-medium text-muted-foreground transition-colors hover:text-primary "
+    >
+      <span
+        className="absolute -left-3 top-1/2 -translate-y-1/2 h-1.5 w-1.5 rounded-full bg-green-500 
+                   opacity-0 transition-opacity group-hover:opacity-100"
+      ></span>
+      {label}
+    </Link>
+  ))}
+</nav>
+  </div>
+</div>
+
+    </header>
 
         <div className="container mx-auto px-4 py-8">
           {/* Welcome Section */}

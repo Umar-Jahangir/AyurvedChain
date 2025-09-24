@@ -82,7 +82,12 @@ export default function EnterLabResultsPage() {
       </AuthGuard>
     )
   }
-
+  const navItems = [
+    { label: "Past-Tests", path: "/dashboard/laboratory/past-tests" },
+    { label: "Assigned Batches", path: "/dashboard/laboratory/assigned-batches" },
+    { label: "Settings", path: "/settings" },
+    { label: "Logout", path: "/logout" },
+  ];
   return (
     <AuthGuard allowedRoles={["laboratory"]}>
       <div className="min-h-screen bg-background">
@@ -106,40 +111,41 @@ export default function EnterLabResultsPage() {
         <div className="container mx-auto px-4 py-3 flex items-center justify-between">
             
             {/* Left Side */}
-            <div className="flex items-center gap-4">
-                <Link href="/dashboard">
-                    <Button variant="ghost" size="sm">
-                        <ArrowLeft className="h-4 w-4 mr-2" />
-                        Back to Dashboard
-                    </Button>
-                </Link>
-                <div className="h-6 w-px bg-border"></div>
-                <div className="flex items-center gap-2">
-                    <Leaf className="h-7 w-7 text-primary" /> 
-                    <span className="font-semibold text-xl">Upload Results</span>
-                </div>
-            </div>
+    <div className="flex items-center gap-4">
+      <Link href="/dashboard">
+        <Button variant="ghost" size="sm">
+          <ArrowLeft className="h-4 w-4 mr-2" />
+          Back to Dashboard
+        </Button>
+      </Link>
 
-            {/* Right Side */}
-            <nav className="flex items-center gap-6">
-                {['Past-Tests', 'Assigned Batches', 'Settings', 'Logout'].map((item) => (
-                    <Link
-                        key={item}
-                        href="#"
-                        className="group relative text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
-                    >
-                        {/* The "Green Light" Indicator */}
-                        <span 
-                            className="absolute -left-3 top-1/2 -translate-y-1/2 h-1.5 w-1.5 rounded-full bg-green-500 
-                                       opacity-0 transition-opacity group-hover:opacity-100"
-                        ></span>
-                        {item}
-                    </Link>
-                ))}
-            </nav>
+      <div className="h-6 w-px bg-border"></div>
 
-        </div>
-    </header>
+      <div className="flex items-center gap-2">
+        <Leaf className="h-7 w-7 text-primary" />
+        <span className="font-semibold text-xl">Upload Results</span>
+      </div>
+    </div>
+
+    {/* Right Side Navigation */}
+    <nav className="flex items-center gap-6">
+      {navItems.map(({ label, path }) => (
+        <Link
+          key={label}
+          href={path}
+          className="group relative text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+        >
+          {/* Green Light Indicator */}
+          <span
+            className="absolute -left-3 top-1/2 -translate-y-1/2 h-1.5 w-1.5 rounded-full bg-green-500 
+                       opacity-0 transition-opacity group-hover:opacity-100"
+          ></span>
+          {label}
+        </Link>
+      ))}
+    </nav>
+  </div>
+</header>
         <div className="container mx-auto px-4 py-8 max-w-3xl">
           <Card>
             <CardHeader>

@@ -113,7 +113,12 @@ export default function PastTestsPage() {
   const getStatusColor = (status: string) => {
     return status === "passed" ? "secondary" : "destructive"
   }
-
+  const navItems = [
+    { label: "Upload Results", path: "/dashboard/laboratory/upload-results" },
+    { label: "Assigned Batches", path: "/dashboard/laboratory/assigned-batches" },
+    { label: "Settings", path: "/settings" },
+    { label: "Logout", path: "/logout" },
+  ];
   return (
     <AuthGuard allowedRoles={["laboratory"]}>
       <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted">
@@ -152,22 +157,22 @@ export default function PastTestsPage() {
             </div>
 
             {/* Right Side */}
-            <nav className="flex items-center gap-6">
-                {['Assigned Batches', 'Upload Results', 'Settings', 'Logout'].map((item) => (
-                    <Link
-                        key={item}
-                        href="#"
-                        className="group relative text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
-                    >
-                        {/* The "Green Light" Indicator */}
-                        <span 
-                            className="absolute -left-3 top-1/2 -translate-y-1/2 h-1.5 w-1.5 rounded-full bg-green-500 
-                                       opacity-0 transition-opacity group-hover:opacity-100"
-                        ></span>
-                        {item}
-                    </Link>
-                ))}
-            </nav>
+<nav className="flex items-center gap-6">
+  {navItems.map(({ label, path }) => (
+    <Link
+      key={label}
+      href={path}
+      className="group relative text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+    >
+      {/* The "Green Light" Indicator */}
+      <span
+        className="absolute -left-3 top-1/2 -translate-y-1/2 h-1.5 w-1.5 rounded-full bg-green-500 
+                   opacity-0 transition-opacity group-hover:opacity-100"
+      ></span>
+      {label}
+    </Link>
+  ))}
+</nav>
 
         </div>
     </header>

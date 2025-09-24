@@ -47,6 +47,12 @@ export default function AssignedBatches() {
     }
   }
 
+    const navItems = [
+    { label: "Past-Tests", path: "/dashboard/laboratory/past-tests" },
+    { label: "Upload Results", path: "/dashboard/laboratory/upload-results" },
+    { label: "Settings", path: "/settings" },
+    { label: "Logout", path: "/logout" },
+  ];
   return (
     <AuthGuard allowedRoles={["processor", "laboratory"]}>
       <div className="min-h-screen bg-background">
@@ -84,23 +90,23 @@ export default function AssignedBatches() {
                 </div>
             </div>
 
-            {/* Right Side */}
-            <nav className="flex items-center gap-6">
-                {['Past-Tests', 'Upload Results', 'Settings', 'Logout'].map((item) => (
-                    <Link
-                        key={item}
-                        href="#"
-                        className="group relative text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
-                    >
-                        {/* The "Green Light" Indicator */}
-                        <span 
-                            className="absolute -left-3 top-1/2 -translate-y-1/2 h-1.5 w-1.5 rounded-full bg-green-500 
-                                       opacity-0 transition-opacity group-hover:opacity-100"
-                        ></span>
-                        {item}
-                    </Link>
-                ))}
-            </nav>
+   {/* Right Side */}
+<nav className="flex items-center gap-6">
+  {navItems.map(({ label, path }) => (
+    <Link
+      key={label}
+      href={path}
+      className="group relative text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+    >
+      {/* The "Green Light" Indicator */}
+      <span
+        className="absolute -left-3 top-1/2 -translate-y-1/2 h-1.5 w-1.5 rounded-full bg-green-500 
+                   opacity-0 transition-opacity group-hover:opacity-100"
+      ></span>
+      {label}
+    </Link>
+  ))}
+</nav>
 
         </div>
     </header>

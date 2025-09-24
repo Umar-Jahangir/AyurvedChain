@@ -9,8 +9,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Leaf, Download, Search, Filter, CheckCircle, XCircle, ArrowLeft } from "lucide-react"
-import Link from "next/link"
+import { UserMenu } from "@/components/user-menu"
 
+import Link from "next/link"
 interface TestResult {
   id: string
   batchId: string
@@ -116,23 +117,60 @@ export default function PastTestsPage() {
   return (
     <AuthGuard allowedRoles={["laboratory"]}>
       <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted">
-        {/* Header */}
-        <header className="border-b bg-card/50 backdrop-blur-sm">
-          <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+ {/* Header */}
+    <header className="border-b bg-card/50 backdrop-blur-sm sticky top-0 z-50">
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <Link href="/dashboard/laboratory">
-                <Button variant="ghost" size="sm">
-                  <ArrowLeft className="h-4 w-4 mr-2" />
-                  Back to Dashboard
-                </Button>
-              </Link>
-              <div className="flex items-center gap-2">
-                <Leaf className="h-6 w-6 text-primary" />
-                <span className="font-semibold">Past Tests</span>
-              </div>
+                <div className="flex items-center gap-2">
+                    <Leaf className="h-8 w-8 text-primary" />
+                    <span className="text-xl font-bold">HerbalChain</span>
+                </div>
+                <Badge variant="secondary">Laboratory</Badge>
             </div>
-          </div>
-        </header>
+            <div className="flex items-center gap-4">
+                <UserMenu />
+            </div>
+        </div>
+    </header>
+
+    <header className="border-b bg-background">
+        <div className="container mx-auto px-4 py-3 flex items-center justify-between">
+            
+            {/* Left Side */}
+            <div className="flex items-center gap-4">
+                <Link href="/dashboard">
+                    <Button variant="ghost" size="sm">
+                        <ArrowLeft className="h-4 w-4 mr-2" />
+                        Back to Dashboard
+                    </Button>
+                </Link>
+                <div className="h-6 w-px bg-border"></div>
+                <div className="flex items-center gap-2">
+                    <Leaf className="h-7 w-7 text-primary" /> 
+                    <span className="font-semibold text-xl">Past Tests</span>
+                </div>
+            </div>
+
+            {/* Right Side */}
+            <nav className="flex items-center gap-6">
+                {['Assigned Batches', 'Upload Results', 'Settings', 'Logout'].map((item) => (
+                    <Link
+                        key={item}
+                        href="#"
+                        className="group relative text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+                    >
+                        {/* The "Green Light" Indicator */}
+                        <span 
+                            className="absolute -left-3 top-1/2 -translate-y-1/2 h-1.5 w-1.5 rounded-full bg-green-500 
+                                       opacity-0 transition-opacity group-hover:opacity-100"
+                        ></span>
+                        {item}
+                    </Link>
+                ))}
+            </nav>
+
+        </div>
+    </header>
 
         <div className="container mx-auto px-4 py-8">
           <Card>
@@ -227,3 +265,6 @@ export default function PastTestsPage() {
     </AuthGuard>
   )
 }
+
+
+

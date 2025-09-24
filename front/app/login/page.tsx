@@ -30,8 +30,7 @@ export default function LoginPage() {
 
     // Mock role detection based on username
     const roleMap: Record<string, string> = {
-      collector1: "collector",
-      farmer1: "collector",
+      farmer1: "farmer",
       processor1: "processor",
       lab1: "laboratory",
       manufacturer1: "manufacturer",
@@ -48,7 +47,7 @@ export default function LoginPage() {
       router.push(`/dashboard/${role}`)
     } else {
       setError(
-        "Invalid username or password. Try: collector1/password, processor1/password, lab1/password, or manufacturer1/password",
+        "Invalid username or password. Try: farmer1/password, processor1/password, lab1/password, or manufacturer1/password",
       )
     }
 
@@ -155,7 +154,7 @@ export default function LoginPage() {
 
           <div className="mt-4 p-3 bg-muted rounded-lg">
             <p className="text-xs text-muted-foreground text-center">
-              Demo accounts: collector1, processor1, lab1, manufacturer1 (password: password)
+              Demo accounts: farmer1, processor1, lab1, manufacturer1 (password: password)
             </p>
           </div>
         </CardContent>

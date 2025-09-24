@@ -1,0 +1,117 @@
+"use client"
+
+import React, { useState } from "react"
+import { useRouter } from "next/navigation"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Button } from "@/components/ui/button"
+import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Leaf, CheckCircle, AlertCircle } from "lucide-react"
+
+export default function LaboratorySignupPage() {
+  const [labName, setLabName] = useState("")
+  const [labId, setLabId] = useState("")
+  const [accreditation, setAccreditation] = useState("")
+  const [contactName, setContactName] = useState("")
+  const [email, setEmail] = useState("")
+  const [phone, setPhone] = useState("")
+  const [address, setAddress] = useState("")
+  const [password, setPassword] = useState("")
+  const [success, setSuccess] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState("")
+  const router = useRouter()
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError("")
+    setLoading(true)
+    if (!phone) {
+      setError("Phone number is required.")
+      setLoading(false)
+      return
+    }
+    await new Promise((r) => setTimeout(r, 1000))
+    setSuccess(true)
+    setLoading(false)
+    setTimeout(() => router.push("/login"), 1500)
+  }
+
+  if (success) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted flex items-center justify-center p-4">
+        <Card className="w-full max-w-md">
+          <CardContent className="pt-6 text-center">
+            <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+              <CheckCircle className="h-8 w-8 text-primary" />
+            </div>
+            <h2 className="text-2xl font-bold mb-2">Laboratory Account Created</h2>
+            <p className="text-muted-foreground">Redirecting to login...</p>
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted flex items-center justify-center p-4">
+      <Card className="w-full max-w-md">
+        <CardHeader className="text-center">
+          <div className="flex justify-center mb-4">
+            <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+              <Leaf className="h-6 w-6 text-primary" />
+            </div>
+          </div>
+          <CardTitle className="text-2xl">Laboratory Signup</CardTitle>
+          <CardDescription>Register your lab for test reporting</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {error && (
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
+            <div className="space-y-2">
+              <Label htmlFor="labName">Lab name</Label>
+              <Input id="labName" placeholder="e.g., BioVeritas Labs" value={labName} onChange={(e) => setLabName(e.target.value)} required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="labId">Lab ID</Label>
+              <Input id="labId" placeholder="e.g., LAB-5501" value={labId} onChange={(e) => setLabId(e.target.value)} required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="accreditation">Accreditation number</Label>
+              <Input id="accreditation" placeholder="e.g., NABL/ISO number" value={accreditation} onChange={(e) => setAccreditation(e.target.value)} required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="contactName">Contact person name</Label>
+              <Input id="contactName" placeholder="e.g., Dr. A. Mehta" value={contactName} onChange={(e) => setContactName(e.target.value)} required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="email">Email (optional)</Label>
+              <Input id="email" type="email" placeholder="e.g., contact@lab.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="phone">Phone</Label>
+              <Input id="phone" type="tel" placeholder="e.g., +91 98765 43210" required value={phone} onChange={(e) => setPhone(e.target.value)} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="address">Address</Label>
+              <Input id="address" placeholder="e.g., 5th Floor, Tech Park, Pune" value={address} onChange={(e) => setAddress(e.target.value)} required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input id="password" type="password" placeholder="At least 6 characters" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            </div>
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? "Creating..." : "Create Lab Account"}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}

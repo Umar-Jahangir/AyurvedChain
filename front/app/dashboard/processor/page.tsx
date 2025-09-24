@@ -39,6 +39,7 @@ import {
   SidebarRail,
   SidebarSeparator,
   SidebarTrigger,
+  useSidebar,
 } from "@/components/ui/sidebar"
 import { cn } from "@/lib/utils"
 import {
@@ -51,6 +52,7 @@ import {
   BarChart2,
   Settings,
   PackageSearch,
+  X,
 } from "lucide-react"
 
 interface ProcessingStep {
@@ -244,11 +246,14 @@ export default function ProcessorDashboard() {
       <SidebarProvider>
         <Sidebar>
           <SidebarHeader>
-            <div className="flex items-center gap-2 px-2 py-1">
-              <div className="p-1.5 bg-primary/10 rounded-lg">
-                <Leaf className="h-5 w-5 text-primary" />
+            <div className="flex items-center justify-between px-2 py-1">
+              <div className="flex items-center gap-2">
+                <div className="p-1.5 bg-primary/10 rounded-lg">
+                  <Leaf className="h-5 w-5 text-primary" />
+                </div>
+                <span className="font-semibold">AyurChain</span>
               </div>
-              <span className="font-semibold">AyurChain</span>
+              <CloseSidebarButton />
             </div>
           </SidebarHeader>
           <SidebarContent>
@@ -506,5 +511,18 @@ export default function ProcessorDashboard() {
         </SidebarInset>
       </SidebarProvider>
     </AuthGuard>
+  )
+}
+
+function CloseSidebarButton() {
+  const { setOpen, setOpenMobile, isMobile } = useSidebar()
+  return (
+    <button
+      aria-label="Close sidebar"
+      className="hover:bg-sidebar-accent hover:text-sidebar-accent-foreground text-sidebar-foreground/70 rounded-md p-1 transition-colors"
+      onClick={() => (isMobile ? setOpenMobile(false) : setOpen(false))}
+    >
+      <X className="h-4 w-4" />
+    </button>
   )
 }

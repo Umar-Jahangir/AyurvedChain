@@ -7,10 +7,11 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Leaf, CheckCircle, AlertCircle } from "lucide-react"
+import { Leaf, ArrowLeft, CheckCircle, AlertCircle } from "lucide-react"
 
 export default function CollectorSignupPage() {
   const [name, setName] = useState("")
+  const [farmerid, setfarmerid] = useState("")
   const [phone, setPhone] = useState("")
   const [email, setEmail] = useState("")
   const [location, setLocation] = useState("")
@@ -53,7 +54,33 @@ export default function CollectorSignupPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted flex items-center justify-center p-4">
+    <div>
+            {/* 🔹 Header */}
+            <header className="bg-white shadow-sm sticky top-0 z-50">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="flex justify-between items-center py-4">
+                  
+                  {/* Left Section: Back Button */}
+                  <button
+                    onClick={() => router.back()}
+                    className="flex items-center text-gray-600 hover:text-green-600 transition-colors"
+                  >
+                    <ArrowLeft className="h-5 w-5 mr-1" />
+                    Back
+                  </button>
+      
+                  {/* Center: Brand */}
+                  <div className="flex items-center space-x-2">
+                    <Leaf className="h-6 w-6 text-green-600" />
+                    <span className="text-lg font-bold text-gray-900">AyurChain</span>
+                  </div>
+      
+                  {/* Right Empty (optional for future buttons) */}
+                  <div className="w-10" />
+                </div>
+              </div>
+            </header>
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted flex items-center justify-center p-4 gap-8 flex-col md:flex-row">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
@@ -77,6 +104,10 @@ export default function CollectorSignupPage() {
               <Input id="name" placeholder="e.g., Ramesh Kumar" value={name} onChange={(e) => setName(e.target.value)} required />
             </div>
             <div className="space-y-2">
+              <Label htmlFor="name">Farmer ID</Label>
+              <Input id="name" placeholder="e.g., FAR-0013" value={name} onChange={(e) => setfarmerid(e.target.value)} required />
+            </div>
+            <div className="space-y-2">
               <Label htmlFor="email">Email (optional)</Label>
               <Input id="email" type="email" placeholder="e.g., you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
@@ -98,6 +129,10 @@ export default function CollectorSignupPage() {
           </form>
         </CardContent>
       </Card>
+      <Card className="w-full max-w-md">
+        <img src="/images/farmer.jpg" alt="Signup Illustration" />
+      </Card>
+    </div>
     </div>
   )
 }

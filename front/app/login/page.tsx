@@ -10,10 +10,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Leaf, AlertCircle } from "lucide-react"
+import { Leaf, AlertCircle ,ArrowLeft } from "lucide-react"
 
 export default function LoginPage() {
   const [username, setUsername] = useState("")
+  const [userid, setuserid] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
   const [isLoading, setIsLoading] = useState(false)
@@ -55,6 +56,33 @@ export default function LoginPage() {
   }
 
   return (
+    <div>
+      {/* 🔹 Header */}
+      <header className="bg-white shadow-sm sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-4">
+            
+            {/* Left Section: Back Button */}
+            <button
+              onClick={() => router.back()}
+              className="flex items-center text-gray-600 hover:text-green-600 transition-colors"
+            >
+              <ArrowLeft className="h-5 w-5 mr-1" />
+              Back
+            </button>
+
+            {/* Center: Brand */}
+            <div className="flex items-center space-x-2">
+              <Leaf className="h-6 w-6 text-green-600" />
+              <span className="text-lg font-bold text-gray-900">AyurChain</span>
+            </div>
+
+            {/* Right Empty (optional for future buttons) */}
+            <div className="w-10" />
+          </div>
+        </div>
+      </header>
+
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
@@ -83,6 +111,18 @@ export default function LoginPage() {
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="Enter your username"
+                required
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="userid">Your ID</Label>
+              <Input
+                id="userid"
+                type="text"
+                value={userid}
+                onChange={(e) => setuserid(e.target.value)}
+                placeholder="Enter your Special ID "
                 required
               />
             </div>
@@ -120,6 +160,7 @@ export default function LoginPage() {
           </div>
         </CardContent>
       </Card>
+    </div>
     </div>
   )
 }

@@ -17,7 +17,11 @@ export default function RoleSelection() {
 
   const handleContinue = () => {
     if (!selected) return;
-    router.push(`/signup/${selected}`);
+    if (selected === "farmer") {
+      router.push("/farmer/signup");
+    } else {
+      router.push(`/signup/${selected}`);
+    }
   };
 
   return (

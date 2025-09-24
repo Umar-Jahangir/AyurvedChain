@@ -1,0 +1,17 @@
+{
+  "name": "ayurveda-chaincode",
+  "version": "1.0.0",
+  "description": "Blockchain smart contract for Ayurvedic herb traceability",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "fabric-chaincode-node start"
+  },
+  "dependencies": {
+    "fabric-contract-api": "^2.5.0",
+    "fabric-shim": "^2.5.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  }
+}

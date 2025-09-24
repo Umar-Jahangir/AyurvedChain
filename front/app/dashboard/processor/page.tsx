@@ -200,6 +200,23 @@ export default function ProcessorDashboard() {
   const inProgressCount = useMemo(() => batches.filter((b) => b.status === "processing").length, [batches])
   const readyCount = useMemo(() => batches.filter((b) => b.status === "completed").length, [batches])
 
+  // Pull in any newly created batch from localStorage and focus it
+  useEffect(() => {
+    try {
+      const nb = localStorage.getItem("processor_new_batch")
+      if (nb) {
+        const newBatch: Batch = JSON.parse(nb)
+        setBatches((prev) => [newBatch, ...prev])
+        setSelectedBatchId(newBatch.id)
+        setActiveNav("batches")
+        localStorage.removeItem("processor_new_batch")
+        setTimeout(() => scrollToBatches(), 50)
+      }
+    } catch (e) {
+      // ignore parse errors
+    }
+  }, [])
+
   const handleStartProcessing = () => {
     const batch = batches.find((b) => b.id === selectedBatchId)
     if (!batch) return
@@ -293,6 +310,39 @@ export default function ProcessorDashboard() {
                       </button>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+
+            {/* Batches quick list */}
+            <SidebarGroup>
+              <SidebarGroupLabel className="flex items-center justify-between">
+                <span>Batches</span>
+                <Link href="/dashboard/processor/create-batch">
+                  <Button size="sm" variant="ghost" className="h-7 px-2">+ New</Button>
+                </Link>
+              </SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {batches.map((b) => (
+                    <SidebarMenuItem key={b.id}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={selectedBatchId === b.id}
+                        onClick={() => {
+                          setSelectedBatchId(b.id)
+                          setActiveNav("batches")
+                          scrollToBatches()
+                        }}
+                      >
+                        <button className="w-full flex items-center gap-2">
+                          <Package className="h-4 w-4" />
+                          <span className="flex-1 truncate">{b.id}</span>
+                          <span className={cn("px-1.5 py-0.5 rounded text-[10px]", getStatusColor(b.status))}>{b.status}</span>
+                        </button>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
                 </SidebarMenu>
               </SidebarGroupContent>
             </SidebarGroup>

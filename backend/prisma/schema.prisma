@@ -82,7 +82,6 @@ model CollectionEvent {
 
   farmer          Farmer   @relation(fields: [farmerId], references: [id])
   batch           Batch?   @relation(fields: [batchId], references: [id])
-
   provenanceLog   ProvenanceLog?
 }
 
@@ -125,16 +124,18 @@ enum BatchStatus {
 
 /// PROCESSOR & PROCESSING STEPS
 model Processor {
-  id        Int     @id @default(autoincrement())
-  userId    Int     @unique
-  name      String? 
+  id            Int     @id @default(autoincrement())
+  userId        Int     @unique
+  name          String? 
   processorId   String  @unique
   licenseNumber String
   contactName   String
   phone         String
   address       String
-  user      User    @relation(fields: [userId], references: [id])
-  steps     ProcessingStep[]
+  createdAt     DateTime @default(now())
+  
+  user          User    @relation(fields: [userId], references: [id])
+  steps         ProcessingStep[]
 }
 
 model ProcessingStep {
@@ -149,6 +150,7 @@ model ProcessingStep {
   notes        String?
   fhirBundle   Json?
   onChainTxId  String?
+  createdAt    DateTime @default(now())
 
   batch        Batch     @relation(fields: [batchId], references: [id])
   processor    Processor @relation(fields: [processorId], references: [id])
@@ -175,8 +177,8 @@ model LabTest {
   signedAt      DateTime?
   fhirBundle    Json?
   onChainTxId   String?
-
   createdAt     DateTime @default(now())
+  
   batch         Batch    @relation(fields: [batchId], references: [id])
   lab           Lab      @relation(fields: [labId], references: [id])
 }
@@ -230,7 +232,7 @@ model ManufacturerBatch {
 model ProvenanceLog {
   id                 Int      @id @default(autoincrement())
   batchId            Int
-  collectionEventId  Int      @unique // <-- must be unique for 1:1
+  collectionEventId  Int      @unique
   actorUserId        Int?     
   action             String   
   details            Json

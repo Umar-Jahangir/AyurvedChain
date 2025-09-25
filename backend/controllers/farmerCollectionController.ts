@@ -16,6 +16,8 @@ const formatCollection = (c: any) => ({
   latitude: Number(c.latitude),
   longitude: Number(c.longitude),
   onChainTxId: c.onChainTxId || null,
+  batchId: c.batch ? c.batch.id : null,
+  batchCode: c.batch ? c.batch.batchCode : null,
 });
 
 export const getFarmerCollections = async (req: Request, res: Response) => {
@@ -28,6 +30,7 @@ export const getFarmerCollections = async (req: Request, res: Response) => {
       where: { farmerId: farmer.id },
       orderBy: { collectedAt: "desc" },
       take: 10,
+      include: { batch: true },
     });
 
     const formattedCollections = collections.map(formatCollection);
@@ -61,6 +64,7 @@ export const recordHarvest = async (req: Request, res: Response) => {
         altitude: altitude || null,
         deviceTimestamp: new Date(),
       },
+       include: { batch: true },
     });
 
     // 🔗 Push to blockchain (Simulation Mode)
@@ -83,15 +87,23 @@ export const recordHarvest = async (req: Request, res: Response) => {
     const parsed = JSON.parse(txResult);
     const txId = parsed.txId;
 
+    const batch = await prisma.batch.create({
+      data: {
+        batchCode: `BATCH-${Date.now()}`, 
+      },
+    });
+
     // Update DB with blockchain TxID
-    await prisma.collectionEvent.update({
+    const updatedCollection = await prisma.collectionEvent.update({
       where: { id: collection.id },
-      data: { onChainTxId: txId, synced: true, syncedAt: new Date() },
+      data: { onChainTxId: txId, synced: true, syncedAt: new Date(), batchId: batch.id, },
+      include: { batch: true }, 
     });
 
     res.status(201).json({
       message: "Harvest recorded successfully",
-      collection: { ...formatCollection(collection), onChainTxId: txId },
+      collection: formatCollection(updatedCollection),
+      onChainTxId: txId,
       blockchain: parsed
     });
   } catch (err) {

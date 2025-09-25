@@ -22,12 +22,15 @@ export default function ConsumerPortal() {
       const randomToken = mockBatchTokens[Math.floor(Math.random() * mockBatchTokens.length)]
       setBatchToken(randomToken)
       setIsScanning(false)
+      // ✅ redirect to afterScan with token
+      router.push(`/consumer/afterScan?token=${randomToken}`)
     }, 2000)
   }
 
   const handleVerify = () => {
     if (batchToken) {
-      router.push(`/consumer/provenance/${batchToken}`)
+      // ✅ redirect to afterScan with token
+      router.push(`/consumer/afterScan?token=${batchToken}`)
     }
   }
 
@@ -38,7 +41,7 @@ export default function ConsumerPortal() {
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
             <Leaf className="h-8 w-8 text-primary" />
-            <span className="text-xl font-bold">HerbalChain</span>
+            <span className="text-xl font-bold">AyurChain</span>
           </Link>
           <div className="flex items-center gap-4">
             <Link href="/login">
@@ -52,8 +55,8 @@ export default function ConsumerPortal() {
         <div className="max-w-2xl mx-auto text-center">
           {/* Hero Section */}
           <div className="mb-12">
-            <h1 className="text-4xl font-bold mb-4 text-balance">Verify Your Herbal Product</h1>
-            <p className="text-xl text-muted-foreground text-pretty">
+            <h1 className="text-4xl font-bold mb-4">Verify Your Herbal Product</h1>
+            <p className="text-xl text-muted-foreground">
               Scan the QR code on your product or enter the batch token to see its complete journey from farm to shelf.
             </p>
           </div>

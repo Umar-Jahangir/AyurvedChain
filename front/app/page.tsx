@@ -3,9 +3,11 @@
 import React, { useState } from 'react';
 import { Leaf, Shield, Factory, Smartphone, Eye, Award, TrendingUp, Users, MapPin, FlaskConical, Menu, X, Package } from 'lucide-react';
 import Link from "next/link";
+import { useRouter } from "next/navigation";   // ✅ add this
 
 const AyurvedaLanding = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const router = useRouter();
 
   return (
     <div className="min-h-screen bg-white">
@@ -78,7 +80,10 @@ const AyurvedaLanding = () => {
               ensuring authenticity from farm to shelf.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button className="bg-green-600 text-white px-8 py-3 rounded-lg text-lg font-semibold hover:bg-green-700 transition-colors">
+              <button 
+                className="bg-green-600 text-white px-8 py-3 rounded-lg text-lg font-semibold hover:bg-green-700 transition-colors"
+                onClick={() => router.push("/consumer/scan")}   // ✅ navigate to consumer/scan/page.tsx
+              >
                 Scan QR Code
               </button>
             </div>

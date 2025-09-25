@@ -7,23 +7,23 @@ import { useRouter } from "next/navigation";
 
 export default function LaboratoryForm() {
   const router = useRouter();
+
   const [formData, setFormData] = useState({
     batchId: "",
-    material: "",
-    labName: "",
     testDate: "",
     moisture: "",
     pesticideResidue: "",
-    testStatus: "",
+    testStatus: "" as "Pass" | "Fail" | "",
     lead: "",
     arsenic: "",
     cadmium: "",
     mercury: "",
-    heavyMetalsStatus: "",
+    heavyMetalsStatus: "" as "Pass" | "Fail" | "",
     dnaBarcode: "",
-    dnaStatus: "",
+    dnaStatus: "" as "Pass" | "Fail" | "",
     certificate: null as File | null,
   });
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
 
@@ -44,30 +44,36 @@ export default function LaboratoryForm() {
     try {
       const token = localStorage.getItem("token");
 
-      const res = await fetch(`/api/laboratory/batch/${formData.batchId}/results`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
+      const body = {
+        testDate: formData.testDate,
+        moisture: formData.moisture,
+        pesticideResidue: formData.pesticideResidue,
+        testStatus: formData.testStatus,
+        heavyMetals: {
+          lead: formData.lead,
+          arsenic: formData.arsenic,
+          cadmium: formData.cadmium,
+          mercury: formData.mercury,
+          status: formData.heavyMetalsStatus,
         },
-        body: JSON.stringify({
-          testDate: formData.testDate,
-          moisture: formData.moisture,
-          pesticideResidue: formData.pesticideResidue,
-          testStatus: formData.testStatus,
-          heavyMetals: {
-            lead: formData.lead,
-            arsenic: formData.arsenic,
-            cadmium: formData.cadmium,
-            mercury: formData.mercury,
-            status: formData.heavyMetalsStatus
+        dnaBarcode: formData.dnaBarcode,
+        dnaStatus: formData.dnaStatus,
+      };
+
+      const res = await fetch(
+        `http://localhost:5000/api/laboratory/batch/${formData.batchId}/results`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
           },
-          dnaBarcode: formData.dnaBarcode,
-          dnaStatus: formData.dnaStatus,
-        }),
-      });
+          body: JSON.stringify(body),
+        }
+      );
 
       if (!res.ok) throw new Error("Failed to submit results");
+
       setShowSuccess(true);
 
       setTimeout(() => {
@@ -81,7 +87,6 @@ export default function LaboratoryForm() {
       setIsSubmitting(false);
     }
   };
-
 
   const handleLogout = () => {
     router.push("/laboratory/login");
@@ -129,9 +134,7 @@ export default function LaboratoryForm() {
               </svg>
             </div>
             <h3 className="text-xl font-semibold text-gray-900 mb-2">Success!</h3>
-            <p className="text-gray-600 mb-4">
-              Results submitted to blockchain successfully
-            </p>
+            <p className="text-gray-600 mb-4">Results submitted to blockchain successfully</p>
             <p className="text-sm text-gray-500">Redirecting to home page...</p>
           </div>
         </div>
@@ -142,99 +145,67 @@ export default function LaboratoryForm() {
         <h1 className="text-2xl font-bold text-gray-800 mb-8">Enter Lab Results</h1>
 
         <div className="space-y-8">
-          {/* Batch Info + Test Results */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Batch Info */}
-            <div className="space-y-6">
-              <h2 className="text-lg font-semibold text-gray-800 mb-4">
-                Batch Information
-              </h2>
-              <div className="space-y-4">
-                <input
-                  type="text"
-                  placeholder="Batch ID"
-                  value={formData.batchId}
-                  onChange={e => handleInputChange("batchId", e.target.value)}
-                  className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-green-500"
-                />
-                <input
-                  type="text"
-                  placeholder="Material"
-                  value={formData.material}
-                  onChange={e => handleInputChange("material", e.target.value)}
-                  className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-green-500"
-                />
-                <input
-                  type="text"
-                  placeholder="Lab Name"
-                  value={formData.labName}
-                  onChange={e => handleInputChange("labName", e.target.value)}
-                  className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-green-500"
-                />
-                <input
-                  type="date"
-                  value={formData.testDate}
-                  onChange={e => handleInputChange("testDate", e.target.value)}
-                  className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-green-500"
-                />
-              </div>
+          {/* Batch Info */}
+          <div className="bg-white p-6 rounded-lg border">
+            <h2 className="text-lg font-semibold text-gray-800 mb-4">Batch Information</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <input
+                type="text"
+                placeholder="Batch ID"
+                value={formData.batchId}
+                onChange={e => handleInputChange("batchId", e.target.value)}
+                className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-green-500"
+              />
+              <input
+                type="date"
+                value={formData.testDate}
+                onChange={e => handleInputChange("testDate", e.target.value)}
+                className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-green-500"
+              />
             </div>
+          </div>
 
-            {/* Test Results */}
-            <div className="space-y-6">
-              <h2 className="text-lg font-semibold text-gray-800 mb-4">
-                Test Results
-              </h2>
-              <div className="space-y-4">
-                <input
-                  type="text"
-                  placeholder="Moisture %"
-                  value={formData.moisture}
-                  onChange={e => handleInputChange("moisture", e.target.value)}
-                  className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-green-500"
-                />
-                <input
-                  type="text"
-                  placeholder="Pesticide Residue (PPM)"
-                  value={formData.pesticideResidue}
-                  onChange={e => handleInputChange("pesticideResidue", e.target.value)}
-                  className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-green-500"
-                />
-
-                <div>
-                  <span className="text-sm font-medium text-gray-700">Status</span>
-                  <div className="flex gap-4 mt-1">
-                    <label className="flex items-center">
-                      <input
-                        type="radio"
-                        name="testStatus"
-                        value="Pass"
-                        checked={formData.testStatus === "Pass"}
-                        onChange={e => handleInputChange("testStatus", e.target.value)}
-                      />
-                      <span className="ml-2">Pass</span>
-                    </label>
-                    <label className="flex items-center">
-                      <input
-                        type="radio"
-                        name="testStatus"
-                        value="Fail"
-                        checked={formData.testStatus === "Fail"}
-                        onChange={e => handleInputChange("testStatus", e.target.value)}
-                      />
-                      <span className="ml-2">Fail</span>
-                    </label>
-                  </div>
-                </div>
+          {/* Test Results */}
+          <div className="bg-white p-6 rounded-lg border">
+            <h2 className="text-lg font-semibold text-gray-800 mb-4">Test Results</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <input
+                type="text"
+                placeholder="Moisture %"
+                value={formData.moisture}
+                onChange={e => handleInputChange("moisture", e.target.value)}
+                className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-green-500"
+              />
+              <input
+                type="text"
+                placeholder="Pesticide Residue (PPM)"
+                value={formData.pesticideResidue}
+                onChange={e => handleInputChange("pesticideResidue", e.target.value)}
+                className="w-full px-3 py-2 border rounded-md focus:ring-2 focus:ring-green-500"
+              />
+            </div>
+            <div className="mt-4">
+              <span className="text-sm font-medium text-gray-700">Test Status</span>
+              <div className="flex gap-4 mt-1">
+                {["Pass", "Fail"].map(status => (
+                  <label key={status} className="flex items-center">
+                    <input
+                      type="radio"
+                      name="testStatus"
+                      value={status}
+                      checked={formData.testStatus === status}
+                      onChange={e => handleInputChange("testStatus", e.target.value)}
+                    />
+                    <span className="ml-2">{status}</span>
+                  </label>
+                ))}
               </div>
             </div>
           </div>
 
           {/* Heavy Metals */}
           <div className="bg-white p-6 rounded-lg border">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4">
-              Heavy Metals
-            </h2>
+            <h2 className="text-lg font-semibold text-gray-800 mb-4">Heavy Metals</h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
               {["lead", "arsenic", "cadmium", "mercury"].map(metal => (
                 <input
@@ -248,34 +219,24 @@ export default function LaboratoryForm() {
               ))}
             </div>
             <div className="flex gap-4">
-              <label className="flex items-center">
-                <input
-                  type="radio"
-                  name="heavyMetalsStatus"
-                  value="Pass"
-                  checked={formData.heavyMetalsStatus === "Pass"}
-                  onChange={e => handleInputChange("heavyMetalsStatus", e.target.value)}
-                />
-                <span className="ml-2">Pass</span>
-              </label>
-              <label className="flex items-center">
-                <input
-                  type="radio"
-                  name="heavyMetalsStatus"
-                  value="Fail"
-                  checked={formData.heavyMetalsStatus === "Fail"}
-                  onChange={e => handleInputChange("heavyMetalsStatus", e.target.value)}
-                />
-                <span className="ml-2">Fail</span>
-              </label>
+              {["Pass", "Fail"].map(status => (
+                <label key={status} className="flex items-center">
+                  <input
+                    type="radio"
+                    name="heavyMetalsStatus"
+                    value={status}
+                    checked={formData.heavyMetalsStatus === status}
+                    onChange={e => handleInputChange("heavyMetalsStatus", e.target.value)}
+                  />
+                  <span className="ml-2">{status}</span>
+                </label>
+              ))}
             </div>
           </div>
 
           {/* DNA Barcode */}
           <div className="bg-white p-6 rounded-lg border">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4">
-              DNA Barcode Test
-            </h2>
+            <h2 className="text-lg font-semibold text-gray-800 mb-4">DNA Barcode Test</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
               <input
                 type="text"
@@ -300,26 +261,18 @@ export default function LaboratoryForm() {
             </div>
 
             <div className="flex gap-4">
-              <label className="flex items-center">
-                <input
-                  type="radio"
-                  name="dnaStatus"
-                  value="Pass"
-                  checked={formData.dnaStatus === "Pass"}
-                  onChange={e => handleInputChange("dnaStatus", e.target.value)}
-                />
-                <span className="ml-2">Pass</span>
-              </label>
-              <label className="flex items-center">
-                <input
-                  type="radio"
-                  name="dnaStatus"
-                  value="Fail"
-                  checked={formData.dnaStatus === "Fail"}
-                  onChange={e => handleInputChange("dnaStatus", e.target.value)}
-                />
-                <span className="ml-2">Fail</span>
-              </label>
+              {["Pass", "Fail"].map(status => (
+                <label key={status} className="flex items-center">
+                  <input
+                    type="radio"
+                    name="dnaStatus"
+                    value={status}
+                    checked={formData.dnaStatus === status}
+                    onChange={e => handleInputChange("dnaStatus", e.target.value)}
+                  />
+                  <span className="ml-2">{status}</span>
+                </label>
+              ))}
             </div>
           </div>
 

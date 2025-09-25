@@ -30,6 +30,14 @@ export default function LaboratoryHome() {
     fetchBatches();
   }, []);
 
+  const statusMap: Record<string, string> = {
+    RECEIVED: "Received",
+    IN_PROGRESS: "Arrived for Testing",
+    TESTING: "Tested",
+    PASSED: "Passed",
+    FAILED: "Failed",
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case "Received":
@@ -38,6 +46,10 @@ export default function LaboratoryHome() {
         return "bg-red-100 text-yellow-800";
       case "Tested":
         return "bg-yellow-100 text-red-800";
+      case "Passed":
+        return "bg-green-100 text-green-800";
+      case "Failed":
+        return "bg-red-100 text-red-800";
       default:
         return "bg-gray-100 text-gray-800";
     }
@@ -49,9 +61,9 @@ export default function LaboratoryHome() {
   };
 
   const filteredBatches =
-    activeTab === "All"
-      ? batches
-      : batches.filter((batch) => batch.status === activeTab);
+  activeTab === "All"
+    ? batches
+    : batches.filter((batch) => statusMap[batch.status] === activeTab);
 
   if (loading) return <div className="text-center mt-10">Loading batches...</div>;
 
@@ -87,7 +99,7 @@ export default function LaboratoryHome() {
           <Link href="/laboratory/form">
             <button className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
               <Plus className="w-4 h-4" />
-              New Batch
+              Test Result
             </button>
           </Link>
         </div>

@@ -1,6 +1,6 @@
 import express from "express";
 import { farmerSignup, farmerLogin} from "../controllers/farmerController";
-import { authenticateJWT } from "../middleware/auth";
+import { authenticateJWT } from "../middleware/authFarmer";
 
 const router = express.Router();
 

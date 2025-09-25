@@ -1,5 +1,5 @@
 import express from "express";
-import { authenticateJWT } from "../middleware/auth";
+import { authenticateJWT } from "../middleware/authFarmer";
 import { getFarmerCollections, recordHarvest } from "../controllers/farmerCollectionController";
 
 const router = express.Router();

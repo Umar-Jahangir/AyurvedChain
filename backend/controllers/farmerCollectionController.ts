@@ -1,11 +1,9 @@
-// AYURVEDCHAIN/backend/controllers/farmerCollectionController.ts
 import { Request, Response } from "express";
 import { PrismaClient } from "@prisma/client";
 import { submitTransaction } from "../services/blockchainService";
 
 const prisma = new PrismaClient();
 
-// Helper to convert Decimal to number
 const formatCollection = (c: any) => ({
   id: c.id,
   speciesName: c.speciesName,
@@ -67,7 +65,6 @@ export const recordHarvest = async (req: Request, res: Response) => {
        include: { batch: true },
     });
 
-    // 🔗 Push to blockchain (Simulation Mode)
     const txResult = await submitTransaction(
       "traceability",
       "RecordHarvest",
@@ -83,7 +80,6 @@ export const recordHarvest = async (req: Request, res: Response) => {
       ]
     );
 
-    // Parse response from simulation
     const parsed = JSON.parse(txResult);
     const txId = parsed.txId;
 
@@ -93,7 +89,6 @@ export const recordHarvest = async (req: Request, res: Response) => {
       },
     });
 
-    // Update DB with blockchain TxID
     const updatedCollection = await prisma.collectionEvent.update({
       where: { id: collection.id },
       data: { onChainTxId: txId, synced: true, syncedAt: new Date(), batchId: batch.id, },

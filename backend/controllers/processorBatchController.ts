@@ -3,7 +3,6 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
-// CREATE BATCH + PROCESSING STEPS
 export const createBatch = async (req: Request, res: Response) => {
   try {
     const {
@@ -14,7 +13,6 @@ export const createBatch = async (req: Request, res: Response) => {
       methods
     } = req.body;
 
-    // Use numeric user ID from JWT middleware
     const userId = (req as any).user?.id;
 
     if (!userId) {
@@ -25,7 +23,6 @@ export const createBatch = async (req: Request, res: Response) => {
       return res.status(400).json({ success: false, error: "Missing required fields" });
     }
 
-    // Get numeric Processor.id from userId
     const processorRecord = await prisma.processor.findUnique({
       where: { userId },
     });
@@ -36,7 +33,6 @@ export const createBatch = async (req: Request, res: Response) => {
 
     const numericProcessorId = processorRecord.id;
 
-    // 1. Create batch as IN_PROGRESS initially
     const batch = await prisma.batch.create({
       data: {
         batchCode,
@@ -48,13 +44,12 @@ export const createBatch = async (req: Request, res: Response) => {
       },
     });
 
-    // 2. Create processing steps
     const steps = await Promise.all(
       methods.map((step: any) => 
         prisma.processingStep.create({
           data: {
             batchId: batch.id,
-            processorId: numericProcessorId, // <-- use numeric ID
+            processorId: numericProcessorId, 
             method: step.method,
             notes: step.notes || "",
             startedAt: step.startDate ? new Date(step.startDate) : new Date(),
@@ -71,7 +66,6 @@ export const createBatch = async (req: Request, res: Response) => {
       )
     );
 
-    // 3. Check if all steps are finished
     const allFinished = steps.every(s => s.finishedAt !== null);
 
     let updatedBatch = batch;
@@ -99,7 +93,7 @@ export const getBatchById = async (req: Request, res: Response) => {
 
     const batch = await prisma.batch.findUnique({
       where: { id: batchId },
-      include: { processingSteps: true }, // optional if you want steps
+      include: { processingSteps: true },
     });
 
     if (!batch) {
@@ -113,8 +107,6 @@ export const getBatchById = async (req: Request, res: Response) => {
   }
 };
 
-
-// GET BATCHES FOR A PROCESSOR
 export const getBatchesForProcessor = async (req: Request, res: Response) => {
   try {
     const processorId = parseInt(req.params.id);
@@ -136,7 +128,6 @@ export const getBatchesForProcessor = async (req: Request, res: Response) => {
   }
 };
 
-// MARK BATCH AS COMPLETED
 export const completeBatch = async (req: Request, res: Response) => {
   try {
     const batchId = parseInt(req.params.id);
@@ -157,7 +148,6 @@ export const completeBatch = async (req: Request, res: Response) => {
   }
 };
 
-// DISPATCH BATCH TO LAB
 export const dispatchBatch = async (req: Request, res: Response) => {
   try {
     const batchId = parseInt(req.params.id);

@@ -1,4 +1,4 @@
-// just agar umar e changes me kuch galat ho jaye to ye backup rahe
+// just so if connecting with blockchain messes up, we have a backup of the original controller code
 
 import { Request, Response } from "express";
 import { PrismaClient } from "@prisma/client";
@@ -6,8 +6,6 @@ import { submitTransaction } from "../services/blockchainService";
 import { z } from "zod";
 
 const prisma = new PrismaClient();
-
-// Helper to convert Decimal to number
 
 const collectionSchema = z.object({
   speciesName: z.string().min(2),
@@ -76,7 +74,6 @@ export const recordHarvest = async (req: Request, res: Response) => {
       },
     });
 
-    // 🔗 Push to blockchain
     const txId = await submitTransaction(
       "traceability",
       "RecordHarvest",
@@ -92,7 +89,6 @@ export const recordHarvest = async (req: Request, res: Response) => {
       ]
     );
 
-    // Update DB with blockchain TxID
     await prisma.collectionEvent.update({
       where: { id: collection.id },
       data: { onChainTxId: txId, synced: true, syncedAt: new Date() },
@@ -108,8 +104,6 @@ export const recordHarvest = async (req: Request, res: Response) => {
   }
 };
 
-// inside recordHarvest
-// 🔗 Push to blockchain (Simulation Mode)
 const txResult = await submitTransaction(
   "traceability",
   "RecordHarvest",
@@ -125,11 +119,9 @@ const txResult = await submitTransaction(
   ]
 );
 
-// Parse response from simulation
 const parsed = JSON.parse(txResult);
 const txId = parsed.txId;
 
-// Update DB with blockchain TxID
 await prisma.collectionEvent.update({
   where: { id: collection.id },
   data: { onChainTxId: txId, synced: true, syncedAt: new Date() },

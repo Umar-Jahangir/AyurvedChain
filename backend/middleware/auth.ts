@@ -30,7 +30,6 @@ export const authenticateJWT = async (req: AuthenticatedRequest, res: Response, 
   try {
     const decoded = jwt.verify(token, JWT_SECRET) as { userId: number; role: string };
     
-    // Fetch user details from database
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },
       select: {

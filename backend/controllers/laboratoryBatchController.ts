@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { PrismaClient, LabStatus } from "@prisma/client";
+import { BatchStatus } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
@@ -85,7 +86,7 @@ export const getBatchForLab = async (req: any, res: Response) => {
   }
 };
 
-// SUBMIT lab results
+
 export const submitLabResults = async (req: any, res: Response) => {
   try {
     const { batchId } = req.params;
@@ -96,6 +97,7 @@ export const submitLabResults = async (req: any, res: Response) => {
 
     let labTest = await prisma.labTest.findFirst({
       where: { batch: { batchCode: batchId }, labId },
+      include: { batch: true },
     });
 
     const status =
@@ -107,20 +109,31 @@ export const submitLabResults = async (req: any, res: Response) => {
 
     if (!labTest) {
       labTest = await prisma.labTest.create({
-      data: {
-        batch: { connect: { batchCode: batchId } },
-        lab: { connect: { id: labId } },   
-        testType: "Standard",
-        result: results,
-        status,
-      },
-    });
+        data: {
+          batch: { connect: { batchCode: batchId } },
+          lab: { connect: { id: labId } },
+          testType: "Standard",
+          result: results,
+          status,
+        },
+        include: { batch: true },
+      });
     } else {
       labTest = await prisma.labTest.update({
         where: { id: labTest.id },
         data: { result: results, status },
+        include: { batch: true },
       });
     }
+
+    await prisma.batch.update({
+      where: { batchCode: batchId },
+      data: { status: BatchStatus.TESTING }, 
+    });
+
+    // 4. Optionally, after sending to blockchain:
+    //   labTest.onChainTxId = txId; // update with real blockchain txId
+    //   await prisma.batch.update({ where: { batchCode: batchId }, data: { status: "Received" } });
 
     res.json({ success: true, labTest });
   } catch (err) {

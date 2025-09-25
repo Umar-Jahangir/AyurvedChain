@@ -19,7 +19,11 @@ export default function RoleSelection() {
     if (!selected) return;
     if (selected === "farmer") {
       router.push("/farmer/signup");
-    } else {
+    } 
+    else if (selected === "processor") {
+      router.push("/processor/signup");
+    }
+    else {
       router.push(`/signup/${selected}`);
     }
   };

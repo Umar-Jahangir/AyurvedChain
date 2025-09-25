@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { ArrowLeft, Leaf, User, FileText } from "lucide-react";
 
 interface Batch {
   id: string;
@@ -28,20 +29,25 @@ export default function BatchManagement() {
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("processor");
-    router.push("/processor/login"); // Redirect back to login
+    router.push("/processor/login"); 
   };
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* ✅ Header with Profile + Logout */}
+      {/* Header*/}
       <header className="bg-white shadow px-6 py-4 flex justify-between items-center sticky top-0 z-50">
         <div className="flex items-center space-x-2">
-          <span className="text-xl font-bold text-green-600">AyurChain</span>
-          <span className="text-gray-600 font-medium">Processor Dashboard</span>
+            <Leaf className="h-6 w-6 text-green-600" />
+            <span className="text-lg font-bold text-gray-900">AyurChain</span>
         </div>
         <div className="flex items-center space-x-4">
-          <Button variant="outline" onClick={() => router.push("/processor/profile")}>
-            Profile
+          <Button 
+            variant="outline" 
+            onClick={() => router.push("/processor/report")}
+            className="flex items-center space-x-2"
+          >
+            <FileText className="h-4 w-4" />
+            <span>Reports</span>
           </Button>
           <Button variant="destructive" onClick={handleLogout}>
             Logout
@@ -49,7 +55,7 @@ export default function BatchManagement() {
         </div>
       </header>
 
-      {/* ✅ Page Content */}
+      {/*Page Content */}
       <div className="p-8">
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-2xl font-bold">Batch Management</h1>

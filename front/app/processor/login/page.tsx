@@ -56,12 +56,12 @@ export default function Login() {
       <header className="bg-white shadow-sm sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
-            <button onClick={() => router.back()} className="flex items-center text-gray-600 hover:text-blue-600 transition-colors">
+            <button onClick={() => router.back()} className="flex items-center text-gray-600 hover:text-green-600 transition-colors">
               <ArrowLeft className="h-5 w-5 mr-1" /> Back
             </button>
             <div className="flex items-center space-x-2">
-              <Leaf className="h-6 w-6 text-blue-600" />
-              <span className="text-lg font-bold text-gray-900">VedaChain</span>
+              <Leaf className="h-6 w-6 text-green-600" />
+              <span className="text-lg font-bold text-gray-900">AyurChain</span>
             </div>
             <div className="w-10" />
           </div>
@@ -81,7 +81,7 @@ export default function Login() {
               placeholder="Username"
               value={formData.username}
               onChange={handleChange}
-              className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
             />
           </div>
 
@@ -92,21 +92,21 @@ export default function Login() {
               placeholder="Enter PIN"
               value={formData.pin}
               onChange={handleChange}
-              className="w-full border border-gray-300 px-3 py-3 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full border border-gray-300 px-3 py-3 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
             />
           </div>
 
           <button
             onClick={handleSubmit}
             disabled={loading}
-            className="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? "Logging In..." : "Login"}
           </button>
 
           <p className="text-center text-gray-600 text-sm">
             Don't have an account?{" "}
-            <button onClick={() => router.push("/signup")} className="text-blue-600 hover:underline font-medium">
+            <button onClick={() => router.push("/signup")} className="text-green-600 hover:underline font-medium">
               Sign Up
             </button>
           </p>

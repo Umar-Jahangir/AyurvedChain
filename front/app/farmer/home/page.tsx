@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { 
   Leaf, Plus, LogOut, Calendar, Weight, 
-  CheckCircle, Clock, Upload, MapPin, Sprout
+  CheckCircle, Clock, Upload, MapPin, Sprout, Package 
 } from "lucide-react";
 
 interface Farmer {
@@ -23,6 +23,8 @@ interface Collection {
   latitude: number;
   longitude: number;
   onChainTxId?: string | null;
+  batchId?: number | null;   // 👈 NEW
+  batchCode?: string | null; // 👈 NEW
 }
 
 export default function FarmerDashboard() {
@@ -180,7 +182,7 @@ export default function FarmerDashboard() {
                           </div>
                         </div>
 
-                        <div className="flex items-center text-sm text-gray-600 space-x-4">
+                        <div className="flex flex-wrap items-center text-sm text-gray-600 gap-4">
                           <div className="flex items-center">
                             <Weight className="h-4 w-4 mr-1" />
                             {activity.quantity} {activity.unit}
@@ -193,6 +195,12 @@ export default function FarmerDashboard() {
                             <MapPin className="h-4 w-4 mr-1" />
                             {activity.latitude.toFixed(4)}, {activity.longitude.toFixed(4)}
                           </div>
+                          {activity.batchCode && (
+                            <div className="flex items-center">
+                              <Package className="h-4 w-4 mr-1" />
+                              Batch: {activity.batchCode} ({activity.batchId})
+                            </div>
+                          )}
                         </div>
 
                         {activity.onChainTxId && (
@@ -248,7 +256,7 @@ export default function FarmerDashboard() {
                           </div>
                         </div>
 
-                        <div className="flex items-center text-sm text-gray-600 space-x-4">
+                        <div className="flex flex-wrap items-center text-sm text-gray-600 gap-4">
                           <div className="flex items-center">
                             <Weight className="h-4 w-4 mr-1" />
                             {activity.quantity} {activity.unit}
@@ -261,6 +269,12 @@ export default function FarmerDashboard() {
                             <MapPin className="h-4 w-4 mr-1" />
                             {activity.latitude.toFixed(4)}, {activity.longitude.toFixed(4)}
                           </div>
+                          {activity.batchCode && (
+                            <div className="flex items-center">
+                              <Package className="h-4 w-4 mr-1" />
+                              Batch: {activity.batchCode} ({activity.batchId})
+                            </div>
+                          )}
                         </div>
 
                         {activity.onChainTxId && (

@@ -24,7 +24,7 @@ export default function Login() {
 
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:5000/api/auth/login", {
+      const res = await fetch("http://localhost:5000/api/processor/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(formData),
@@ -35,7 +35,7 @@ export default function Login() {
 
       localStorage.setItem("token", data.token);
 
-      const meRes = await fetch("http://localhost:5000/api/auth/me", {
+      const meRes = await fetch("http://localhost:5000/api/processor/me", {
         headers: { Authorization: `Bearer ${data.token}` }
       });
       if (meRes.ok) {
@@ -43,7 +43,7 @@ export default function Login() {
         localStorage.setItem("user", JSON.stringify(meData.user));
       }
 
-      router.push("/dashboard");
+      router.push("/processor/home");
     } catch (err: any) {
       setError(err.message);
     } finally {

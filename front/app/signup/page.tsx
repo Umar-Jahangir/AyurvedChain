@@ -24,6 +24,8 @@ export default function RoleSelection() {
       router.push("/processor/signup");
     } else if (selected === "manufacturer") {
       router.push("/manufacturer/signup");
+    } else if (selected === "lab") {
+    router.push("/laboratory/signup"); // 👈 this goes to app/page.tsx
     } else {
       router.push(`/signup/${selected}`);
     }

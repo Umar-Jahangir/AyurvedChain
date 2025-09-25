@@ -25,7 +25,7 @@ export default function ConfirmPage() {
         </div>
         <Button
           variant="outline"
-          onClick={() => router.push("/login")}
+          onClick={() => router.push("/manufacturer/login")}
         >
           Logout
         </Button>

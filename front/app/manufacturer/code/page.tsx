@@ -37,7 +37,7 @@ export default function CodePage() {
           <Leaf className="w-6 h-6 text-green-600" />
           <span className="font-bold text-lg">AyurChain</span>
         </div>
-        <Button variant="outline" onClick={() => router.push("/login")}>
+        <Button variant="outline" onClick={() => router.push("/manufacturer/login")}>
           Logout
         </Button>
       </div>

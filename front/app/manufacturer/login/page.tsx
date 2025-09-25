@@ -43,7 +43,7 @@ export default function ManufacturerLogin() {
         localStorage.setItem("user", JSON.stringify(meData.user));
       }
 
-      router.push("/dashboard");
+      router.push("/manufacturer/home");
     } catch (err: any) {
       setError(err.message);
     } finally {

@@ -19,7 +19,7 @@ export default function Navbar() {
 
       {/* Right */}
       <button
-        onClick={() => router.push("/login")}
+        onClick={() => router.push("/manufacturer/login")}
         className="flex items-center space-x-2 text-red-600 hover:text-red-800"
       >
         <LogOut className="h-5 w-5" />

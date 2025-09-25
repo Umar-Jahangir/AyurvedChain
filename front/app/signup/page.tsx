@@ -17,24 +17,24 @@ export default function RoleSelection() {
 
   const handleContinue = () => {
     if (!selected) return;
+
     if (selected === "farmer") {
       router.push("/farmer/signup");
-    } 
-    else if (selected === "processor") {
+    } else if (selected === "processor") {
       router.push("/processor/signup");
-    }
-    else {
+    } else if (selected === "manufacturer") {
+      router.push("/manufacturer/signup");
+    } else {
       router.push(`/signup/${selected}`);
     }
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
-      {/* 🔹 Header */}
+      {/* Header */}
       <header className="bg-white shadow-sm sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-4">
-            
             {/* Left Section: Back Button */}
             <button
               onClick={() => router.back()}
@@ -50,13 +50,12 @@ export default function RoleSelection() {
               <span className="text-lg font-bold text-gray-900">AyurChain</span>
             </div>
 
-            {/* Right Empty (optional for future buttons) */}
             <div className="w-10" />
           </div>
         </div>
       </header>
 
-      {/* 🔹 Main Content */}
+      {/* Main Content */}
       <main className="flex flex-col items-center flex-grow p-8">
         <h1 className="text-2xl font-bold text-gray-800 mb-8">
           Select Your Role

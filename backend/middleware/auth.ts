@@ -15,6 +15,7 @@ interface AuthenticatedRequest extends Request {
     displayName: string;
     role: string;
     processorId?: string;
+    labId?: number;
   };
 }
 
@@ -42,6 +43,9 @@ export const authenticateJWT = async (req: AuthenticatedRequest, res: Response, 
             processorId: true,
           },
         },
+        lab: {   
+          select: { id: true },
+        },
       },
     });
 
@@ -54,9 +58,11 @@ export const authenticateJWT = async (req: AuthenticatedRequest, res: Response, 
       username: user.username,
       displayName: user.displayName || "",
       role: user.role,
-      processorId: user.processor?.processorId
+      processorId: user.processor?.processorId,
+      labId: user.lab?.id,
     };
 
+    
     next();
   } catch (error) {
     return res.status(401).json({ message: "Invalid or expired token" });

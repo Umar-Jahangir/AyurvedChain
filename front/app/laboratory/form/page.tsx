@@ -36,19 +36,52 @@ export default function LaboratoryForm() {
     setFormData(prev => ({ ...prev, certificate: file }));
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
+    if (!formData.batchId) return alert("Please enter Batch ID");
+
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      setIsSubmitting(false);
+    try {
+      const token = localStorage.getItem("token");
+
+      const res = await fetch(`/api/laboratory/batch/${formData.batchId}/results`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          testDate: formData.testDate,
+          moisture: formData.moisture,
+          pesticideResidue: formData.pesticideResidue,
+          testStatus: formData.testStatus,
+          heavyMetals: {
+            lead: formData.lead,
+            arsenic: formData.arsenic,
+            cadmium: formData.cadmium,
+            mercury: formData.mercury,
+            status: formData.heavyMetalsStatus
+          },
+          dnaBarcode: formData.dnaBarcode,
+          dnaStatus: formData.dnaStatus,
+        }),
+      });
+
+      if (!res.ok) throw new Error("Failed to submit results");
       setShowSuccess(true);
 
       setTimeout(() => {
         setShowSuccess(false);
         router.push("/laboratory/home");
       }, 2000);
-    }, 2000);
+    } catch (err) {
+      console.error(err);
+      alert("Error submitting results");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
+
 
   const handleLogout = () => {
     router.push("/laboratory/login");

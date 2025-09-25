@@ -48,7 +48,7 @@ export default function TransferBatch() {
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (!token) return;
-    fetch(`${API_BASE}/api/labs`, {
+    fetch(`${API_BASE}/api/laboratory/labs`, {
       headers: { Authorization: `Bearer ${token}` },
     })
       .then(res => res.json())
@@ -124,7 +124,7 @@ export default function TransferBatch() {
                 <option value="">Select a laboratory...</option>
                 {labs.map((lab) => (
                   <option key={lab.id} value={lab.id}>
-                    {lab.name} - {lab.location} ({lab.certification})
+                    {lab.name} - {lab.address} ({lab.licenseNumber})
                   </option>
                 ))}
               </select>
@@ -143,7 +143,7 @@ export default function TransferBatch() {
                       <Building2 className="h-5 w-5 text-green-600" />
                       <div>
                         <p className="font-medium text-green-900">{lab?.name}</p>
-                        <p className="text-sm text-green-700">{lab?.location} • {lab?.certification}</p>
+                        <p className="text-sm text-green-700">{lab?.address} • {lab?.licenseNumber}</p>
                       </div>
                     </div>
                   );

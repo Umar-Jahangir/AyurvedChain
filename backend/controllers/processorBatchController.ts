@@ -173,7 +173,7 @@ export const dispatchBatch = async (req: Request, res: Response) => {
 
     const updatedBatch = await prisma.batch.update({
       where: { id: batchId },
-      data: { status: "READY_FOR_DISPATCH" },
+      data: { status: "DISPATCHED" },
     });
 
     res.json({ success: true, batch: updatedBatch, labTest });

@@ -50,7 +50,7 @@ export default function LaboratoryDetails() {
   ];
 
   const handleLogout = () => {
-    router.push('/laboratory/Login');
+    router.push('/laboratory/login');
   };
 
   return (

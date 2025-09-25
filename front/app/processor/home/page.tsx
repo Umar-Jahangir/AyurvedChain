@@ -11,7 +11,7 @@ interface Batch {
   speciesName: string;
   totalWeight: number;
   unit: string;
-  status: "IN_PROGRESS" | "COMPLETED" | "READY_FOR_DISPATCH";
+  status: "IN_PROGRESS" | "COMPLETED" | "DISPATCHED";
 }
 
 const API_BASE = "http://localhost:5000";
@@ -19,7 +19,7 @@ const API_BASE = "http://localhost:5000";
 export default function BatchManagement() {
   const router = useRouter();
   const [batches, setBatches] = useState<Batch[]>([]);
-  const [filter, setFilter] = useState<"All" | "IN_PROGRESS" | "COMPLETED" | "READY_FOR_DISPATCH">("All");
+  const [filter, setFilter] = useState<"All" | "IN_PROGRESS" | "COMPLETED" | "DISPATCHED">("All");
   const [loading, setLoading] = useState(true);
   const [processorId, setProcessorId] = useState<number | null>(null);
 
@@ -117,7 +117,7 @@ export default function BatchManagement() {
 
         {/* Filters */}
         <div className="flex space-x-4 mb-4">
-          {["All", "IN_PROGRESS", "COMPLETED"].map(f => (
+          {["All", "IN_PROGRESS", "COMPLETED", "DISPATCHED"].map(f => (
             <button
               key={f}
               onClick={() => setFilter(f as any)}
@@ -125,7 +125,7 @@ export default function BatchManagement() {
                 filter === f ? "bg-green-600 text-white" : "bg-gray-200 text-gray-700"
               }`}
             >
-              {f === "IN_PROGRESS" ? "In Progress" : f === "READY_FOR_DISPATCH" ? "Ready for Dispatch" : f}
+              {f === "IN_PROGRESS" ? "In Progress" : f === "COMPLETED" ? "Completed" : f === "DISPATCHED" ? "Dispatched" : f}
             </button>
           ))}
         </div>
@@ -171,7 +171,11 @@ export default function BatchManagement() {
                             : "bg-gray-100 text-gray-700"
                         }`}
                       >
-                        {batch.status === "IN_PROGRESS" ? "In Progress" : batch.status === "READY_FOR_DISPATCH" ? "Ready for Dispatch" : "Completed"}
+                        {batch.status === "IN_PROGRESS"
+    ? "In Progress"
+    : batch.status === "COMPLETED"
+    ? "Completed"
+    : "Dispatched"}
                       </span>
                     </td>
                     <td className="p-3">

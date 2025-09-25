@@ -6,6 +6,7 @@ import collectionRoutes from "./routes/farmerCollectionRoutes.ts";
 import processorRoutes from "./routes/processorRoutes.ts";
 import laboratoryRoutes from "./routes/laboratoryRoutes.ts";
 import manufacturerRoutes from "./routes/manufacturerRoutes.ts";
+import laboratoryRoutes from "./routes/laboratoryRoutes.ts";
 
 const app = express();
 const PORT = process.env.PORT || 5000;

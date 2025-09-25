@@ -160,7 +160,12 @@ model ProcessingStep {
 model Lab {
   id       Int     @id @default(autoincrement())
   userId   Int     @unique
-  name     String?
+  name     String
+  email   String?  @unique
+  phone    String?  
+  address  String?
+  licenseNumber String
+  
   user     User    @relation(fields: [userId], references: [id])
   labTests LabTest[]
 }

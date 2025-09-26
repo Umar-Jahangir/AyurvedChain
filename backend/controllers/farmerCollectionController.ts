@@ -83,15 +83,26 @@ export const recordHarvest = async (req: Request, res: Response) => {
     const parsed = JSON.parse(txResult);
     const txId = parsed.txId;
 
+    // Fixed: Include all required fields for Batch creation
     const batch = await prisma.batch.create({
       data: {
-        batchCode: `BATCH-${Date.now()}`, 
+        batchCode: `BATCH-${Date.now()}`,
+        speciesName: speciesName,        // Required field
+        totalWeight: quantity,           // Required field  
+        unit: unit || "kg",             // Required field (has default in schema)
+        createdByUserId: userId,        // Optional but good to include
+        onChainTxId: txId,             // Link to blockchain transaction
       },
     });
 
     const updatedCollection = await prisma.collectionEvent.update({
       where: { id: collection.id },
-      data: { onChainTxId: txId, synced: true, syncedAt: new Date(), batchId: batch.id, },
+      data: { 
+        onChainTxId: txId, 
+        synced: true, 
+        syncedAt: new Date(), 
+        batchId: batch.id,
+      },
       include: { batch: true }, 
     });
 

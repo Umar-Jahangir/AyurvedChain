@@ -1,33 +1,225 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
-generator client {
-  provider = "prisma-client-js"
-}
-
 /// USERS & ROLES (role-based login; blockchain-enabled)
 model User {
-  id               Int       @id @default(autoincrement())
-  username         String    @unique
+  id               Int           @id @default(autoincrement())
+  username         String        @unique
   displayName      String?
-  email            String?   @unique
+  email            String?       @unique
   role             Role
-  publicKey        String?   
-  keyId            String?   
-  isActive         Boolean   @default(true)
-  authMethod       AuthMethod @default(PASSWORD) 
-  registrationCode String 
-  passwordHash     String?  
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
-
-  // role-specific relations
+  publicKey        String?
+  keyId            String?
+  isActive         Boolean       @default(true)
+  authMethod       AuthMethod    @default(PASSWORD)
+  registrationCode String
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  passwordHash     String?
   farmer           Farmer?
-  processor        Processor?
   lab              Lab?
   manufacturer     Manufacturer?
+  processor        Processor?
+}
+
+/// FARMER (offline-first, PIN/fingerprint login)
+model Farmer {
+  id              Int               @id @default(autoincrement())
+  userId          Int               @unique
+  language        String?
+  deviceId        String?
+  pinHash         String
+  fingerprintHash String?
+  createdAt       DateTime          @default(now())
+  collections     CollectionEvent[]
+  user            User              @relation(fields: [userId], references: [id])
+}
+
+/// COLLECTION EVENT (offline-first, GPS captured)
+model CollectionEvent {
+  id              Int            @id @default(autoincrement())
+  localId         String?
+  farmerId        Int
+  speciesName     String
+  quantity        Float
+  unit            String         @default("kg")
+  latitude        Decimal        @db.Decimal(9, 6)
+  longitude       Decimal        @db.Decimal(9, 6)
+  altitude        Float?
+  collectedAt     DateTime       @default(now())
+  deviceTimestamp DateTime?
+  initialQuality  Json?
+  fhirBundle      Json?
+  synced          Boolean        @default(false)
+  syncedAt        DateTime?
+  onChainTxId     String?
+  batchId         Int?
+  batch           Batch?         @relation(fields: [batchId], references: [id])
+  farmer          Farmer         @relation(fields: [farmerId], references: [id])
+  provenanceLog   ProvenanceLog?
+}
+
+/// BATCH (aggregated, split/merge modeled)
+model Batch {
+  id                  Int                 @id @default(autoincrement())
+  batchCode           String              @unique
+  parentBatchId       Int?
+  speciesName         String
+  totalWeight         Float
+  unit                String              @default("kg")
+  status              BatchStatus         @default(AWAITING_PROCESSING)
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  createdByUserId     Int?
+  onChainTxId         String?
+  parentBatch         Batch?              @relation("batch_parent", fields: [parentBatchId], references: [id])
+  childBatches        Batch[]             @relation("batch_parent")
+  collections         CollectionEvent[]
+  labTests            LabTest[]
+  manufacturerBatches ManufacturerBatch[]
+  processingSteps     ProcessingStep[]
+  provenanceLogs      ProvenanceLog[]
+}
+
+/// PROCESSOR & PROCESSING STEPS
+model Processor {
+  id            Int              @id @default(autoincrement())
+  userId        Int              @unique
+  name          String?
+  address       String
+  contactName   String
+  licenseNumber String
+  phone         String
+  processorId   String           @unique
+  createdAt     DateTime         @default(now())
+  steps         ProcessingStep[]
+  user          User             @relation(fields: [userId], references: [id])
+}
+
+model ProcessingStep {
+  id          Int       @id @default(autoincrement())
+  batchId     Int
+  processorId Int
+  method      String
+  params      Json?
+  storage     Json?
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  notes       String?
+  fhirBundle  Json?
+  onChainTxId String?
+  createdAt   DateTime  @default(now())
+  batch       Batch     @relation(fields: [batchId], references: [id])
+  processor   Processor @relation(fields: [processorId], references: [id])
+}
+
+/// LAB TESTING
+model Lab {
+  id            Int       @id @default(autoincrement())
+  userId        Int       @unique
+  name          String
+  address       String?
+  email         String?   @unique
+  licenseNumber String
+  phone         String?
+  user          User      @relation(fields: [userId], references: [id])
+  labTests      LabTest[]
+}
+
+model LabTest {
+  id             Int       @id @default(autoincrement())
+  batchId        Int
+  labId          Int
+  testType       String
+  result         Json
+  status         LabStatus @default(RECEIVED)
+  certificateUrl String?
+  signedBy       String?
+  signedAt       DateTime?
+  fhirBundle     Json?
+  onChainTxId    String?
+  createdAt      DateTime  @default(now())
+  batch          Batch     @relation(fields: [batchId], references: [id])
+  lab            Lab       @relation(fields: [labId], references: [id])
+}
+
+/// MANUFACTURING & PRODUCTS
+model Manufacturer {
+  id                  Int                 @id @default(autoincrement())
+  userId              Int                 @unique
+  name                String?
+  user                User                @relation(fields: [userId], references: [id])
+  manufacturerBatches ManufacturerBatch[]
+  products            Product[]
+}
+
+model Product {
+  id                  Int                 @id @default(autoincrement())
+  manufacturerId      Int?
+  name                String
+  recipeId            String
+  batchSize           Float
+  manufacturedAt      DateTime?
+  expiryDate          DateTime?
+  description         String?
+  manufacturerBatches ManufacturerBatch[]
+  manufacturer        Manufacturer?       @relation(fields: [manufacturerId], references: [id])
+}
+
+model ManufacturerBatch {
+  id             Int          @id @default(autoincrement())
+  batchId        Int
+  manufacturerId Int
+  productId      Int?
+  qrCodeSerial   String?      @unique
+  qrOnChainTxId  String?
+  createdAt      DateTime     @default(now())
+  batch          Batch        @relation(fields: [batchId], references: [id])
+  manufacturer   Manufacturer @relation(fields: [manufacturerId], references: [id])
+  product        Product?     @relation(fields: [productId], references: [id])
+}
+
+/// PROVENANCE LOG
+model ProvenanceLog {
+  id                Int             @id @default(autoincrement())
+  batchId           Int
+  collectionEventId Int             @unique
+  actorUserId       Int?
+  action            String
+  details           Json
+  timestamp         DateTime        @default(now())
+  onChainTxId       String?
+  fhirBundle        Json?
+  batch             Batch           @relation(fields: [batchId], references: [id])
+  collectionEvent   CollectionEvent @relation(fields: [collectionEventId], references: [id])
+}
+
+/// GEOFENCE RULES
+model Geofence {
+  id             Int       @id @default(autoincrement())
+  name           String
+  speciesName    String?
+  polygonGeoJson Json
+  validFrom      DateTime?
+  validTo        DateTime?
+  createdBy      Int?
+  createdAt      DateTime  @default(now())
+}
+
+model SyncQueue {
+  id          Int        @id @default(autoincrement())
+  localId     String?
+  payload     Json
+  attempts    Int        @default(0)
+  lastAttempt DateTime?
+  status      SyncStatus @default(PENDING)
+  createdAt   DateTime   @default(now())
 }
 
 enum Role {
@@ -46,69 +238,6 @@ enum AuthMethod {
   FINGERPRINT
 }
 
-/// FARMER (offline-first, PIN/fingerprint login)
-model Farmer {
-  id              Int      @id @default(autoincrement())
-  userId          Int      @unique
-  language        String?
-  deviceId        String?  
-  pinHash         String
-  fingerprintHash String?
-  createdAt       DateTime @default(now())
-
-  user            User     @relation(fields: [userId], references: [id])
-  collections     CollectionEvent[]
-}
-
-/// COLLECTION EVENT (offline-first, GPS captured)
-model CollectionEvent {
-  id              Int      @id @default(autoincrement())
-  localId         String?  
-  farmerId        Int
-  speciesName     String
-  quantity        Float
-  unit            String   @default("kg")
-  latitude        Decimal  @db.Decimal(9,6)
-  longitude       Decimal  @db.Decimal(9,6)
-  altitude        Float?
-  collectedAt     DateTime @default(now())
-  deviceTimestamp DateTime?
-  initialQuality  Json?
-  fhirBundle      Json?
-  synced          Boolean  @default(false)
-  syncedAt        DateTime?
-  onChainTxId     String?
-  batchId         Int?     
-
-  farmer          Farmer   @relation(fields: [farmerId], references: [id])
-  batch           Batch?   @relation(fields: [batchId], references: [id])
-  provenanceLog   ProvenanceLog?
-}
-
-/// BATCH (aggregated, split/merge modeled)
-model Batch {
-  id               Int       @id @default(autoincrement())
-  batchCode        String    @unique
-  parentBatchId    Int?
-  speciesName      String
-  totalWeight      Float
-  unit             String    @default("kg")
-  status           BatchStatus @default(AWAITING_PROCESSING)
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
-  createdByUserId  Int?
-  onChainTxId      String?   
-
-  collections      CollectionEvent[]
-  processingSteps  ProcessingStep[]
-  labTests         LabTest[]
-  manufacturerBatches ManufacturerBatch[]
-  provenanceLogs   ProvenanceLog[]
-
-  parentBatch      Batch?    @relation("batch_parent", fields: [parentBatchId], references: [id])
-  childBatches     Batch[]   @relation("batch_parent")
-}
-
 enum BatchStatus {
   AWAITING_PROCESSING
   IN_PROGRESS
@@ -122,143 +251,11 @@ enum BatchStatus {
   RECALLED
 }
 
-/// PROCESSOR & PROCESSING STEPS
-model Processor {
-  id            Int     @id @default(autoincrement())
-  userId        Int     @unique
-  name          String? 
-  processorId   String  @unique
-  licenseNumber String
-  contactName   String
-  phone         String
-  address       String
-  createdAt     DateTime @default(now())
-  
-  user          User    @relation(fields: [userId], references: [id])
-  steps         ProcessingStep[]
-}
-
-model ProcessingStep {
-  id           Int      @id @default(autoincrement())
-  batchId      Int
-  processorId  Int
-  method       String
-  params       Json?    
-  storage      Json?    
-  startedAt    DateTime @default(now())
-  finishedAt   DateTime?
-  notes        String?
-  fhirBundle   Json?
-  onChainTxId  String?
-  createdAt    DateTime @default(now())
-
-  batch        Batch     @relation(fields: [batchId], references: [id])
-  processor    Processor @relation(fields: [processorId], references: [id])
-}
-
-/// LAB TESTING
-model Lab {
-  id       Int     @id @default(autoincrement())
-  userId   Int     @unique
-  name     String
-  email   String?  @unique
-  phone    String?  
-  address  String?
-  licenseNumber String
-  
-  user     User    @relation(fields: [userId], references: [id])
-  labTests LabTest[]
-}
-
-model LabTest {
-  id            Int      @id @default(autoincrement())
-  batchId       Int
-  labId         Int
-  testType      String   
-  result        Json
-  status        LabStatus @default(RECEIVED)
-  certificateUrl String?  
-  signedBy      String?   
-  signedAt      DateTime?
-  fhirBundle    Json?
-  onChainTxId   String?
-  createdAt     DateTime @default(now())
-  
-  batch         Batch    @relation(fields: [batchId], references: [id])
-  lab           Lab      @relation(fields: [labId], references: [id])
-}
-
 enum LabStatus {
   RECEIVED
   IN_PROGRESS
   PASSED
   FAILED
-}
-
-/// MANUFACTURING & PRODUCTS
-model Manufacturer {
-  id       Int     @id @default(autoincrement())
-  userId   Int     @unique
-  name     String?
-  user     User    @relation(fields: [userId], references: [id])
-  products Product[]
-  manufacturerBatches ManufacturerBatch[]
-}
-
-model Product {
-  id             Int      @id @default(autoincrement())
-  manufacturerId Int?     
-  name           String
-  recipeId       String
-  batchSize      Float
-  manufacturedAt DateTime?
-  expiryDate     DateTime?
-  description    String?
-  
-  manufacturer   Manufacturer? @relation(fields: [manufacturerId], references: [id])
-  manufacturerBatches ManufacturerBatch[]
-}
-
-model ManufacturerBatch {
-  id              Int      @id @default(autoincrement())
-  batchId         Int
-  manufacturerId  Int
-  productId       Int?
-  qrCodeSerial    String?  @unique
-  qrOnChainTxId   String?  
-  createdAt       DateTime @default(now())
-
-  batch           Batch       @relation(fields: [batchId], references: [id])
-  manufacturer    Manufacturer @relation(fields: [manufacturerId], references: [id])
-  product         Product?    @relation(fields: [productId], references: [id])
-}
-
-/// PROVENANCE LOG
-model ProvenanceLog {
-  id                 Int      @id @default(autoincrement())
-  batchId            Int
-  collectionEventId  Int      @unique
-  actorUserId        Int?     
-  action             String   
-  details            Json
-  timestamp          DateTime @default(now())
-  onChainTxId        String?  
-  fhirBundle         Json?
-
-  batch              Batch           @relation(fields: [batchId], references: [id])
-  collectionEvent    CollectionEvent @relation(fields: [collectionEventId], references: [id])
-}
-
-/// GEOFENCE RULES
-model Geofence {
-  id           Int      @id @default(autoincrement())
-  name         String
-  speciesName  String?
-  polygonGeoJson Json   
-  validFrom    DateTime?
-  validTo      DateTime?
-  createdBy    Int?     
-  createdAt    DateTime @default(now())
 }
 
 /// OFFLINE SYNC QUEUE
@@ -267,14 +264,4 @@ enum SyncStatus {
   RETRYING
   FAILED
   DONE
-}
-
-model SyncQueue {
-  id           Int      @id @default(autoincrement())
-  localId      String?  
-  payload      Json     
-  attempts     Int      @default(0)
-  lastAttempt  DateTime?
-  status       SyncStatus @default(PENDING)
-  createdAt    DateTime @default(now())
 }
